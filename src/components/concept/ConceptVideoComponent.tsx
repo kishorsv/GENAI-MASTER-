@@ -27,10 +27,11 @@ import { VideoEmbedModal } from './VideoEmbedModal';
 
 export interface ConceptVideoComponentProps {
   conceptId: string;
-  conceptName: string;
+  videos?: GenAiVideoResource[];
+  conceptName?: string;
   conceptCategory?: string;
   subtopic?: string;
-  userProfile: UserProfile;
+  userProfile?: UserProfile;
   onUpdateUserProfile?: (updated: Partial<UserProfile>) => void;
   customVideos?: GenAiVideoResource[];
   showMatchingPipeline?: boolean;
@@ -42,7 +43,8 @@ export type VideoDifficultyFilter = 'All' | 'Beginner' | 'Intermediate' | 'Advan
 
 export const ConceptVideoComponent: React.FC<ConceptVideoComponentProps> = ({
   conceptId,
-  conceptName,
+  videos,
+  conceptName: propConceptName,
   conceptCategory = 'General AI',
   subtopic,
   userProfile,
@@ -56,19 +58,34 @@ export const ConceptVideoComponent: React.FC<ConceptVideoComponentProps> = ({
   const [isPipelineOpen, setIsPipelineOpen] = useState<boolean>(showMatchingPipeline);
   const [activeModalVideo, setActiveModalVideo] = useState<GenAiVideoResource | null>(null);
 
-  // Check if this specific concept has specifically curated verified videos
-  const hasSpecificLinkedVideos = useMemo(() => {
-    const verifiedList = VERIFIED_CONCEPT_VIDEOS[conceptId];
-    return Boolean(verifiedList && verifiedList.length > 0) || Boolean(customVideos && customVideos.length > 0);
-  }, [conceptId, customVideos]);
+  // Local fallback state in case userProfile is not provided
+  const [localWatchedVideos, setLocalWatchedVideos] = useState<Record<string, 'not_watched' | 'in_progress' | 'watched'>>({});
+  const [localBookmarks, setLocalBookmarks] = useState<string[]>([]);
 
-  // Retrieve videos (either custom, verified curated, or smart educational fallback search mappings)
+  // Derive human-readable concept name if not provided
+  const conceptName = useMemo(() => {
+    if (propConceptName) return propConceptName;
+    const clean = conceptId.replace(/^c-|^c\d+-/, '').replace(/-/g, ' ');
+    return clean.charAt(0).toUpperCase() + clean.slice(1);
+  }, [conceptId, propConceptName]);
+
+  // Priority for video source: `videos` prop -> `customVideos` prop -> VERIFIED_CONCEPT_VIDEOS -> fallback
+  const passedVideos = videos || customVideos;
+
+  // Check if this specific concept has specifically curated or passed videos
+  const hasSpecificLinkedVideos = useMemo(() => {
+    if (passedVideos && passedVideos.length > 0) return true;
+    const verifiedList = VERIFIED_CONCEPT_VIDEOS[conceptId];
+    return Boolean(verifiedList && verifiedList.length > 0);
+  }, [conceptId, passedVideos]);
+
+  // Retrieve all videos for this concept
   const allConceptVideos = useMemo(() => {
-    if (customVideos && customVideos.length > 0) {
-      return customVideos;
+    if (passedVideos && passedVideos.length > 0) {
+      return passedVideos;
     }
     return getVideosForConcept(conceptId, conceptName, conceptCategory);
-  }, [conceptId, conceptName, conceptCategory, customVideos]);
+  }, [conceptId, conceptName, conceptCategory, passedVideos]);
 
   // Filter videos by selected difficulty level
   const filteredVideos = useMemo(() => {
@@ -82,48 +99,73 @@ export const ConceptVideoComponent: React.FC<ConceptVideoComponentProps> = ({
     });
   }, [allConceptVideos, selectedDifficulty]);
 
-  // Watch status helpers
+  // Watch status helpers with local state fallback
   const getWatchStatus = (videoId: string): 'not_watched' | 'in_progress' | 'watched' => {
-    return userProfile.watchedVideos?.[videoId] || 'not_watched';
+    if (userProfile?.watchedVideos) {
+      return userProfile.watchedVideos[videoId] || 'not_watched';
+    }
+    return localWatchedVideos[videoId] || 'not_watched';
+  };
+
+  const getIsBookmarked = (videoId: string): boolean => {
+    if (userProfile?.bookmarkedVideoIds) {
+      return userProfile.bookmarkedVideoIds.includes(videoId);
+    }
+    return localBookmarks.includes(videoId);
   };
 
   const handleUpdateWatchStatus = (videoId: string, status: 'not_watched' | 'in_progress' | 'watched') => {
-    if (!onUpdateUserProfile) return;
     const currentStatus = getWatchStatus(videoId);
-    const updatedWatched = {
-      ...(userProfile.watchedVideos || {}),
+    
+    // Update local state fallback
+    setLocalWatchedVideos((prev) => ({
+      ...prev,
       [videoId]: status
-    };
+    }));
 
-    let newXp = userProfile.xp;
-    if (status === 'watched' && currentStatus !== 'watched') {
-      newXp += 25;
-    } else if (status !== 'watched' && currentStatus === 'watched') {
-      newXp = Math.max(0, newXp - 25);
+    if (userProfile && onUpdateUserProfile) {
+      const updatedWatched = {
+        ...(userProfile.watchedVideos || {}),
+        [videoId]: status
+      };
+
+      let newXp = userProfile.xp;
+      if (status === 'watched' && currentStatus !== 'watched') {
+        newXp += 25;
+      } else if (status !== 'watched' && currentStatus === 'watched') {
+        newXp = Math.max(0, newXp - 25);
+      }
+
+      onUpdateUserProfile({
+        watchedVideos: updatedWatched,
+        xp: newXp
+      });
     }
-
-    onUpdateUserProfile({
-      watchedVideos: updatedWatched,
-      xp: newXp
-    });
   };
 
   const handleToggleBookmark = (videoId: string) => {
-    if (!onUpdateUserProfile) return;
-    const currentBookmarks = userProfile.bookmarkedVideoIds || [];
-    const isBookmarked = currentBookmarks.includes(videoId);
-    const updated = isBookmarked
-      ? currentBookmarks.filter((id) => id !== videoId)
-      : [...currentBookmarks, videoId];
+    const isBookmarked = getIsBookmarked(videoId);
+    
+    // Update local state fallback
+    setLocalBookmarks((prev) =>
+      isBookmarked ? prev.filter((id) => id !== videoId) : [...prev, videoId]
+    );
 
-    onUpdateUserProfile({
-      bookmarkedVideoIds: updated
-    });
+    if (userProfile && onUpdateUserProfile) {
+      const currentBookmarks = userProfile.bookmarkedVideoIds || [];
+      const updated = isBookmarked
+        ? currentBookmarks.filter((id) => id !== videoId)
+        : [...currentBookmarks, videoId];
+
+      onUpdateUserProfile({
+        bookmarkedVideoIds: updated
+      });
+    }
   };
 
   const watchedCount = useMemo(() => {
-    return allConceptVideos.filter((v) => userProfile.watchedVideos?.[v.id] === 'watched').length;
-  }, [allConceptVideos, userProfile.watchedVideos]);
+    return allConceptVideos.filter((v) => getWatchStatus(v.id) === 'watched').length;
+  }, [allConceptVideos, userProfile?.watchedVideos, localWatchedVideos]);
 
   const searchFallbackUrl = getYouTubeSearchUrl(
     conceptName,
@@ -253,7 +295,7 @@ export const ConceptVideoComponent: React.FC<ConceptVideoComponentProps> = ({
             conceptName={conceptName}
             watchStatus={getWatchStatus(video.id)}
             onUpdateWatchStatus={(status) => handleUpdateWatchStatus(video.id, status)}
-            isBookmarked={(userProfile.bookmarkedVideoIds || []).includes(video.id)}
+            isBookmarked={getIsBookmarked(video.id)}
             onToggleBookmark={() => handleToggleBookmark(video.id)}
             onOpenEmbedModal={(v) => setActiveModalVideo(v)}
           />
@@ -294,7 +336,7 @@ export const ConceptVideoComponent: React.FC<ConceptVideoComponentProps> = ({
         onClose={() => setActiveModalVideo(null)}
         watchStatus={activeModalVideo ? getWatchStatus(activeModalVideo.id) : 'not_watched'}
         onUpdateWatchStatus={(st) => activeModalVideo && handleUpdateWatchStatus(activeModalVideo.id, st)}
-        isBookmarked={Boolean(activeModalVideo && (userProfile.bookmarkedVideoIds || []).includes(activeModalVideo.id))}
+        isBookmarked={Boolean(activeModalVideo && getIsBookmarked(activeModalVideo.id))}
         onToggleBookmark={() => activeModalVideo && handleToggleBookmark(activeModalVideo.id)}
       />
     </div>
