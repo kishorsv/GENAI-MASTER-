@@ -16,6 +16,9 @@ import { InterviewSimulator } from './components/ai/InterviewSimulator';
 import { CertificateView } from './components/profile/CertificateView';
 import { AiTutorModal } from './components/ai/AiTutorModal';
 import { StudyModePanel } from './components/ai/StudyModePanel';
+import { AuthModal } from './components/auth/AuthModal';
+import { AuthView } from './components/auth/AuthView';
+import { AuthMode } from './components/auth/types';
 import { getConceptById, ALL_GENAI_CONCEPTS } from './data/genAiMasterData';
 
 const INITIAL_PROFILE: UserProfile = {
@@ -81,6 +84,8 @@ export default function App() {
   const [tutorContext, setTutorContext] = useState<string>('Scaled Dot-Product Attention & Foundation Architectures');
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [isStudyModeOpen, setIsStudyModeOpen] = useState<boolean>(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
+  const [authInitialMode, setAuthInitialMode] = useState<AuthMode>('login');
   const [userProfile, setUserProfile] = useState<UserProfile>(() => {
     try {
       const saved = localStorage.getItem('gm_user_profile_v3');
@@ -98,6 +103,37 @@ export default function App() {
       // fallback
     }
   }, [userProfile]);
+
+  // Global keyboard shortcut for Access Portal (Cmd+L / Ctrl+L)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'l') {
+        e.preventDefault();
+        setIsAuthModalOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  const handleOpenAuth = (mode: AuthMode = 'login') => {
+    setAuthInitialMode(mode);
+    setIsAuthModalOpen(true);
+  };
+
+  const handleAuthSuccess = (updated: Partial<UserProfile>) => {
+    setUserProfile((prev) => {
+      const newXp = updated.xp !== undefined ? updated.xp : prev.xp;
+      const newLevel = updated.level !== undefined ? updated.level : Math.max(1, Math.floor(newXp / 400) + 1);
+      return {
+        ...prev,
+        ...updated,
+        xp: newXp,
+        level: newLevel,
+        lastActiveDate: new Date().toISOString()
+      };
+    });
+  };
 
   const handleSelectTab = (tab: string) => {
     setCurrentTab(tab);
@@ -170,10 +206,21 @@ export default function App() {
         onOpenAiTutor={() => handleOpenAiTutor(currentConcept?.name || 'Generative AI Engineering Foundations')}
         onOpenSearch={() => setIsSearchOpen(true)}
         onOpenStudyMode={() => setIsStudyModeOpen(true)}
+        onOpenAuth={handleOpenAuth}
       />
 
       {/* Main Content Area */}
       <main className="flex-1 w-full pb-12 relative z-10">
+        {/* TAB 0: FULL-PAGE AUTH VIEW (Optional dedicated route) */}
+        {currentTab === 'auth' && (
+          <AuthView
+            userProfile={userProfile}
+            onAuthSuccess={handleAuthSuccess}
+            onReturnToCurriculum={() => handleSelectTab('curriculum')}
+            initialMode={authInitialMode}
+          />
+        )}
+
         {/* TAB 1: CURRICULUM / ROADMAP */}
         {(currentTab === 'curriculum' || currentTab === 'roadmap') && (
           <>
@@ -248,6 +295,15 @@ export default function App() {
         onSelectTab={handleSelectTab}
         onOpenAiTutor={() => handleOpenAiTutor()}
         onOpenStudyMode={() => setIsStudyModeOpen(true)}
+        onOpenAuth={handleOpenAuth}
+      />
+
+      {/* High-End AI Engineering Authentication Modal */}
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        onClose={() => setIsAuthModalOpen(false)}
+        onAuthSuccess={handleAuthSuccess}
+        initialMode={authInitialMode}
       />
 
       {/* AI Persona Tutor Modal */}

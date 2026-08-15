@@ -23,7 +23,10 @@ import {
   ExternalLink,
   Code2,
   ShieldCheck,
-  GraduationCap
+  GraduationCap,
+  LogIn,
+  LogOut,
+  UserCheck
 } from 'lucide-react';
 
 interface NavbarProps {
@@ -34,6 +37,7 @@ interface NavbarProps {
   onOpenAiTutor: () => void;
   onOpenSearch?: () => void;
   onOpenStudyMode?: () => void;
+  onOpenAuth?: (mode?: 'login' | 'signup') => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -43,7 +47,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   onLanguageChange,
   onOpenAiTutor,
   onOpenSearch,
-  onOpenStudyMode
+  onOpenStudyMode,
+  onOpenAuth
 }) => {
   const currentLang = userProfile.language || 'en';
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -341,7 +346,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         onSelectTab('certificate');
                         setIsProfileMenuOpen(false);
                       }}
-                      className="w-full text-left px-3 py-2 rounded-lg hover:bg-[#FAF8F2] flex items-center gap-2 text-[#111111] font-medium"
+                      className="w-full text-left px-3 py-2 rounded-lg hover:bg-[#FAF8F2] flex items-center gap-2 text-[#111111] font-medium transition cursor-pointer"
                     >
                       <Award className="w-4 h-4 text-[#B8860B]" />
                       <span>Certified Diplomas</span>
@@ -351,11 +356,37 @@ export const Navbar: React.FC<NavbarProps> = ({
                         onSelectTab('interview');
                         setIsProfileMenuOpen(false);
                       }}
-                      className="w-full text-left px-3 py-2 rounded-lg hover:bg-[#FAF8F2] flex items-center gap-2 text-[#111111] font-medium"
+                      className="w-full text-left px-3 py-2 rounded-lg hover:bg-[#FAF8F2] flex items-center gap-2 text-[#111111] font-medium transition cursor-pointer"
                     >
                       <BarChart3 className="w-4 h-4 text-[#111111]" />
                       <span>Evaluation Analytics</span>
                     </button>
+
+                    <div className="pt-2 mt-2 border-t border-[#111111]/10 space-y-1">
+                      <button
+                        onClick={() => {
+                          setIsProfileMenuOpen(false);
+                          if (onOpenAuth) onOpenAuth('login');
+                        }}
+                        className="w-full text-left px-3 py-2 rounded-lg bg-[#FAF8F2] hover:bg-[#EEE9DF] flex items-center justify-between text-[#111111] font-mono font-bold transition cursor-pointer"
+                      >
+                        <span className="flex items-center gap-2">
+                          <UserCheck className="w-4 h-4 text-[#B8860B]" />
+                          <span>Switch Fellow Account</span>
+                        </span>
+                        <span className="text-[10px] text-[#77736C]">⌘L</span>
+                      </button>
+                      <button
+                        onClick={() => {
+                          setIsProfileMenuOpen(false);
+                          if (onOpenAuth) onOpenAuth('signup');
+                        }}
+                        className="w-full text-left px-3 py-2 rounded-lg hover:bg-[#FAF8F2] flex items-center gap-2 text-[#111111] font-mono transition cursor-pointer"
+                      >
+                        <LogIn className="w-4 h-4 text-[#111111]" />
+                        <span>Enroll New Fellow</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               )}
@@ -428,6 +459,22 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             );
           })}
+          {/* Mobile Auth Portal Action */}
+          <div className="pt-2 border-t border-[#111111]/15 space-y-2">
+            <button
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                if (onOpenAuth) onOpenAuth('login');
+              }}
+              className="w-full flex items-center justify-between p-3 rounded-xl bg-[#111111] text-[#FAF8F2] border border-[#111111] shadow-sm cursor-pointer"
+            >
+              <div className="flex items-center gap-2.5 font-bold">
+                <UserCheck className="w-4 h-4 text-[#C5A059]" />
+                <span>AUTH / ACCESS PORTAL</span>
+              </div>
+              <span className="text-[10px] text-[#C5A059] font-mono">Sign In / Switch</span>
+            </button>
+          </div>
         </div>
       )}
     </header>

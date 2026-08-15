@@ -20,12 +20,14 @@ interface FooterProps {
   onSelectTab: (tab: string) => void;
   onOpenAiTutor: () => void;
   onOpenStudyMode?: () => void;
+  onOpenAuth?: (mode?: 'login' | 'signup') => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({
   onSelectTab,
   onOpenAiTutor,
-  onOpenStudyMode
+  onOpenStudyMode,
+  onOpenAuth
 }) => {
   return (
     <footer className="w-full bg-[#111111] text-[#F4F0E8] border-t-2 border-[#111111] mt-16 font-sans">
@@ -197,6 +199,16 @@ export const Footer: React.FC<FooterProps> = ({
                   Industry Diplomas &amp; Badges
                 </button>
               </li>
+              {onOpenAuth && (
+                <li>
+                  <button
+                    onClick={() => onOpenAuth('login')}
+                    className="text-[#C5A059] font-mono hover:text-[#FAF8F2] hover:underline cursor-pointer font-bold"
+                  >
+                    ✦ Fellowship Access Portal
+                  </button>
+                </li>
+              )}
             </ul>
           </div>
         </div>
