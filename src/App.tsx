@@ -148,8 +148,8 @@ export default function App() {
   const currentConcept = selectedConceptId ? getConceptById(selectedConceptId) : null;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#05070c] text-[#E2E8F0] selection:bg-emerald-500 selection:text-black font-sans">
-      {/* Top Masthead & Futuristic Navigation Bar */}
+    <div className="min-h-screen flex flex-col bg-[#0B1220] text-[#F8FAFC] selection:bg-[#06B6D4] selection:text-[#0B1220] font-sans antialiased overflow-x-hidden">
+      {/* Top Header & Futuristic Navigation Bar */}
       <Navbar
         currentTab={currentTab}
         onSelectTab={handleSelectTab}
@@ -167,10 +167,10 @@ export default function App() {
           <>
             {currentConcept ? (
               <div className="space-y-4">
-                <div className="max-w-6xl mx-auto px-4 pt-4">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-4">
                   <button
                     onClick={() => setSelectedConceptId(null)}
-                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-gray-900 border border-gray-800 hover:border-emerald-500 text-xs font-mono text-gray-300 hover:text-white transition"
+                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#111827] border border-[#1E293B] hover:border-[#06B6D4] text-xs font-mono text-[#94A3B8] hover:text-white transition cursor-pointer"
                   >
                     ← Back to 19-Level Roadmap
                   </button>
@@ -187,6 +187,8 @@ export default function App() {
               <GenAiRoadmapView
                 userProfile={userProfile}
                 onSelectConcept={handleSelectConcept}
+                onSelectTab={handleSelectTab}
+                onOpenAiTutor={(ctx) => handleOpenAiTutor(ctx || 'Generative AI Engineering Foundations')}
               />
             )}
           </>

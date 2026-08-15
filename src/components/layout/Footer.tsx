@@ -1,5 +1,17 @@
 import React from 'react';
-import { BookOpen, Terminal, FileText, FolderGit2, Award, Sparkles, Flame, ShieldCheck, Heart } from 'lucide-react';
+import {
+  BookOpen,
+  Terminal,
+  FileText,
+  FolderGit2,
+  Award,
+  Sparkles,
+  Flame,
+  ShieldCheck,
+  Zap,
+  Globe,
+  Code2
+} from 'lucide-react';
 
 interface FooterProps {
   onSelectTab: (tab: string) => void;
@@ -13,111 +25,130 @@ export const Footer: React.FC<FooterProps> = ({
   onOpenStudyMode
 }) => {
   return (
-    <footer className="bg-[#FAF8F5] border-t-2 border-black mt-16 font-['Plus_Jakarta_Sans',sans-serif]">
-      {/* Broadsheet Colophon & Columns */}
+    <footer className="w-full bg-[#070B14] border-t border-[#1E293B] mt-16 text-[#F8FAFC]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 pb-10 border-b border-black/15">
-          {/* Col 1 & 2: Publication Masthead summary */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 pb-10 border-b border-[#1E293B]">
+          {/* Col 1 & 2: Platform Identity */}
           <div className="lg:col-span-2 space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 bg-[#1A1A1A] text-[#F9F7F2] flex items-center justify-center font-masthead font-black text-lg border border-black shadow-xs">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#06B6D4] to-[#2563EB] text-[#0B1220] flex items-center justify-center font-heading font-extrabold text-lg shadow-md shadow-[#06B6D4]/20">
                 GM
               </div>
               <div>
-                <span className="font-masthead font-bold text-xl tracking-[0.06em] text-[#1A1A1A]">
+                <span className="font-heading font-extrabold text-xl tracking-tight text-white">
                   GENAI MASTER
                 </span>
-                <p className="text-[10px] font-mono uppercase tracking-[0.15em] text-[#8B4513]">
-                  Journal of AI Engineering MMXXVI
+                <p className="text-[11px] font-mono text-[#06B6D4] tracking-wider">
+                  AI ENGINEERING LEARNING PLATFORM
                 </p>
               </div>
             </div>
-            <p className="font-serif italic text-xs sm:text-sm text-[#555] leading-relaxed max-w-sm">
-              The premier interactive curriculum, laboratory workbench, and research compendium for artificial intelligence engineers, research scientists, and machine learning architects.
+            <p className="text-xs sm:text-sm text-[#94A3B8] leading-relaxed max-w-sm">
+              The premier interactive curriculum, laboratory workbench, and research compendium for artificial intelligence engineers, research scientists, and foundation model architects.
             </p>
-            <div className="pt-2 flex items-center gap-3 text-xs text-[#666]">
-              <span className="inline-flex items-center gap-1 font-mono text-[10px] bg-[#F3EFE6] border border-black/10 px-2 py-0.5 text-[#1A1A1A]">
-                <ShieldCheck className="w-3 h-3 text-[#2E7D32]" /> Cryptographically Verified
+            <div className="pt-1 flex flex-wrap items-center gap-2 text-xs">
+              <span className="inline-flex items-center gap-1 font-mono text-[10px] bg-[#111827] border border-[#1E293B] px-2.5 py-1 rounded-lg text-emerald-400">
+                <ShieldCheck className="w-3 h-3 text-emerald-400" /> Verified Curriculum
               </span>
-              <span className="inline-flex items-center gap-1 font-mono text-[10px] bg-[#F3EFE6] border border-black/10 px-2 py-0.5 text-[#8B4513]">
-                <Sparkles className="w-3 h-3" /> Gemini AI Powered
+              <span className="inline-flex items-center gap-1 font-mono text-[10px] bg-[#111827] border border-[#1E293B] px-2.5 py-1 rounded-lg text-[#06B6D4]">
+                <Sparkles className="w-3 h-3 text-[#06B6D4]" /> Gemini 3.5 AI Powered
               </span>
             </div>
           </div>
 
-          {/* Col 3: Curriculum Tracks */}
+          {/* Col 3: Curriculum */}
           <div className="space-y-3 text-xs">
-            <div className="font-mono text-[10px] uppercase tracking-[0.15em] font-bold text-[#8B4513]">
-              Section I // Curriculum
+            <div className="font-mono text-[11px] uppercase tracking-wider font-bold text-[#06B6D4]">
+              Curriculum Tracks
             </div>
-            <ul className="space-y-2 text-[#4A4A4A]">
+            <ul className="space-y-2 text-[#94A3B8]">
               <li>
-                <button onClick={() => onSelectTab('curriculum')} className="hover:text-[#1A1A1A] hover:underline cursor-pointer">
-                  Python &amp; Linear Algebra
+                <button
+                  onClick={() => onSelectTab('curriculum')}
+                  className="hover:text-white hover:underline cursor-pointer"
+                >
+                  Neural Networks &amp; Mathematics
                 </button>
               </li>
               <li>
-                <button onClick={() => onSelectTab('curriculum')} className="hover:text-[#1A1A1A] hover:underline cursor-pointer">
-                  PyTorch Neural Networks
+                <button
+                  onClick={() => onSelectTab('curriculum')}
+                  className="hover:text-white hover:underline cursor-pointer"
+                >
+                  Scaled Dot-Product Attention
                 </button>
               </li>
               <li>
-                <button onClick={() => onSelectTab('curriculum')} className="hover:text-[#1A1A1A] hover:underline cursor-pointer">
-                  Transformer Attention Matrix
+                <button
+                  onClick={() => onSelectTab('curriculum')}
+                  className="hover:text-white hover:underline cursor-pointer"
+                >
+                  Enterprise RAG &amp; Vector Databases
                 </button>
               </li>
               <li>
-                <button onClick={() => onSelectTab('curriculum')} className="hover:text-[#1A1A1A] hover:underline cursor-pointer">
-                  Enterprise RAG Pipelines
+                <button
+                  onClick={() => onSelectTab('curriculum')}
+                  className="hover:text-white hover:underline cursor-pointer"
+                >
+                  Autonomous Multi-Agent Systems
                 </button>
               </li>
               <li>
-                <button onClick={() => onSelectTab('curriculum')} className="hover:text-[#1A1A1A] hover:underline cursor-pointer">
-                  Autonomous Agent Loops
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onSelectTab('curriculum')} className="hover:text-[#1A1A1A] hover:underline cursor-pointer">
-                  LoRA &amp; Quantization
+                <button
+                  onClick={() => onSelectTab('curriculum')}
+                  className="hover:text-white hover:underline cursor-pointer"
+                >
+                  LoRA &amp; Quantization (PEFT)
                 </button>
               </li>
             </ul>
           </div>
 
-          {/* Col 4: Interactive Workbench */}
+          {/* Col 4: Interactive Simulators */}
           <div className="space-y-3 text-xs">
-            <div className="font-mono text-[10px] uppercase tracking-[0.15em] font-bold text-[#8B4513]">
-              Section II // Sandbox
+            <div className="font-mono text-[11px] uppercase tracking-wider font-bold text-[#06B6D4]">
+              Interactive Sandbox
             </div>
-            <ul className="space-y-2 text-[#4A4A4A]">
+            <ul className="space-y-2 text-[#94A3B8]">
               <li>
-                <button onClick={() => onSelectTab('sandbox')} className="hover:text-[#1A1A1A] hover:underline cursor-pointer">
+                <button
+                  onClick={() => onSelectTab('sandbox')}
+                  className="hover:text-white hover:underline cursor-pointer"
+                >
                   Attention Matrix Visualizer
                 </button>
               </li>
               <li>
-                <button onClick={() => onSelectTab('sandbox')} className="hover:text-[#1A1A1A] hover:underline cursor-pointer">
-                  RAG Pipeline Simulator
+                <button
+                  onClick={() => onSelectTab('sandbox')}
+                  className="hover:text-white hover:underline cursor-pointer"
+                >
+                  RAG Retrieval Pipeline Lab
                 </button>
               </li>
               <li>
-                <button onClick={() => onSelectTab('sandbox')} className="hover:text-[#1A1A1A] hover:underline cursor-pointer">
-                  ReAct Agent Trajectory Lab
+                <button
+                  onClick={() => onSelectTab('sandbox')}
+                  className="hover:text-white hover:underline cursor-pointer"
+                >
+                  ReAct Agent Trajectory Engine
                 </button>
               </li>
               <li>
-                <button onClick={() => onSelectTab('sandbox')} className="hover:text-[#1A1A1A] hover:underline cursor-pointer">
+                <button
+                  onClick={() => onSelectTab('sandbox')}
+                  className="hover:text-white hover:underline cursor-pointer"
+                >
                   LoRA VRAM Calculator
                 </button>
               </li>
               <li>
-                <button onClick={() => onSelectTab('sandbox')} className="hover:text-[#1A1A1A] hover:underline cursor-pointer">
+                <button
+                  onClick={() => onSelectTab('sandbox')}
+                  className="hover:text-white hover:underline cursor-pointer"
+                >
                   Prompt Engineering Studio
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onSelectTab('sandbox')} className="hover:text-[#1A1A1A] hover:underline cursor-pointer">
-                  PyTorch Sandbox Runner
                 </button>
               </li>
             </ul>
@@ -125,34 +156,49 @@ export const Footer: React.FC<FooterProps> = ({
 
           {/* Col 5: Research & Credentials */}
           <div className="space-y-3 text-xs">
-            <div className="font-mono text-[10px] uppercase tracking-[0.15em] font-bold text-[#8B4513]">
-              Sections III–VI
+            <div className="font-mono text-[11px] uppercase tracking-wider font-bold text-[#06B6D4]">
+              Frontiers &amp; Evals
             </div>
-            <ul className="space-y-2 text-[#4A4A4A]">
+            <ul className="space-y-2 text-[#94A3B8]">
               <li>
-                <button onClick={() => onSelectTab('research')} className="hover:text-[#1A1A1A] hover:underline cursor-pointer">
-                  ArXiv Landmark Papers
+                <button
+                  onClick={() => onSelectTab('research')}
+                  className="hover:text-white hover:underline cursor-pointer"
+                >
+                  ArXiv Landmark Paper Hub
                 </button>
               </li>
               <li>
-                <button onClick={() => onSelectTab('projects')} className="hover:text-[#1A1A1A] hover:underline cursor-pointer">
+                <button
+                  onClick={() => onSelectTab('projects')}
+                  className="hover:text-white hover:underline cursor-pointer"
+                >
                   Engineering Portfolio Lab
                 </button>
               </li>
               <li>
-                <button onClick={() => onSelectTab('interview')} className="hover:text-[#1A1A1A] hover:underline cursor-pointer">
+                <button
+                  onClick={() => onSelectTab('interview')}
+                  className="hover:text-white hover:underline cursor-pointer"
+                >
                   Staff Interview Simulation
                 </button>
               </li>
               <li>
-                <button onClick={() => onSelectTab('certificate')} className="hover:text-[#1A1A1A] hover:underline cursor-pointer">
-                  Verified Diplomas &amp; Badges
+                <button
+                  onClick={() => onSelectTab('certificate')}
+                  className="hover:text-white hover:underline cursor-pointer"
+                >
+                  Verified Credentials &amp; Badges
                 </button>
               </li>
               {onOpenStudyMode && (
                 <li>
-                  <button onClick={onOpenStudyMode} className="hover:text-[#1A1A1A] hover:underline cursor-pointer font-bold text-[#8B4513]">
-                    AI Study Mode &amp; Formulae
+                  <button
+                    onClick={onOpenStudyMode}
+                    className="text-[#06B6D4] hover:text-white font-semibold hover:underline cursor-pointer flex items-center gap-1"
+                  >
+                    <Code2 className="w-3.5 h-3.5" /> AI Study Mode &amp; Formulae
                   </button>
                 </li>
               )}
@@ -160,15 +206,17 @@ export const Footer: React.FC<FooterProps> = ({
           </div>
         </div>
 
-        {/* Bottom Colophon Bar */}
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#777] font-mono">
+        {/* Bottom Status Bar */}
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#64748B] font-mono">
           <div>
-            © MMXXVI GENAI MASTER JOURNAL. Published for modern AI practitioners.
+            © 2026 GENAI MASTER. Built for modern Generative AI engineers &amp; researchers.
           </div>
-          <div className="flex items-center gap-4">
-            <span>Broadsheet Dispatch MMXXVI</span>
+          <div className="flex items-center gap-4 text-[11px]">
+            <span>19 Levels</span>
             <span>•</span>
-            <span>All Mathematical Rights Reserved</span>
+            <span>80+ Concepts</span>
+            <span>•</span>
+            <span>Continuous Learning Engine</span>
           </div>
         </div>
       </div>

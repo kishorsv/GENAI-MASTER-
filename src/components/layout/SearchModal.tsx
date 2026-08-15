@@ -72,30 +72,30 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/70 backdrop-blur-sm font-sans">
-      <div className="w-full max-w-2xl bg-[#0e111a] border-2 border-emerald-500/30 rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+    <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/80 backdrop-blur-sm font-sans">
+      <div className="w-full max-w-2xl bg-[#111827] border border-[#1E293B] rounded-2xl shadow-2xl overflow-hidden animate-fadeIn">
         {/* Search Bar Input */}
-        <div className="flex items-center px-4 py-3.5 border-b border-gray-800 bg-[#090b11]">
-          <Search className="w-4 h-4 text-emerald-400 mr-3 shrink-0" />
+        <div className="flex items-center px-4 py-3.5 border-b border-[#1E293B] bg-[#0B1220]">
+          <Search className="w-4 h-4 text-[#06B6D4] mr-3 shrink-0" />
           <input
             type="text"
             autoFocus
             placeholder="Search concepts, RAG, LoRA, Attention, arXiv papers, DeepSeek-R1..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="w-full bg-transparent text-sm text-gray-100 placeholder-gray-500 focus:outline-none font-sans"
+            className="w-full bg-transparent text-sm text-[#F8FAFC] placeholder-[#64748B] focus:outline-none font-sans"
           />
           {query && (
             <button
               onClick={() => setQuery('')}
-              className="p-1 text-gray-400 hover:text-white mr-2 cursor-pointer"
+              className="p-1 text-[#94A3B8] hover:text-white mr-2 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           )}
           <button
             onClick={onClose}
-            className="px-2 py-0.5 text-[10px] font-mono uppercase bg-gray-800 border border-gray-700 text-gray-300 hover:text-white rounded cursor-pointer"
+            className="px-2 py-0.5 text-[10px] font-mono uppercase bg-[#1E293B] border border-[#334155] text-[#94A3B8] hover:text-white rounded cursor-pointer"
           >
             ESC
           </button>
@@ -104,15 +104,15 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         {/* Results Body */}
         <div className="max-h-[60vh] overflow-y-auto p-4 space-y-4">
           {!query.trim() ? (
-            <div className="py-8 text-center text-xs text-gray-400 space-y-2">
-              <Sparkles className="w-5 h-5 mx-auto text-emerald-400" />
+            <div className="py-8 text-center text-xs text-[#94A3B8] space-y-2">
+              <Sparkles className="w-5 h-5 mx-auto text-[#06B6D4]" />
               <p>Type keywords to search across 19 levels of pure Generative AI concepts and research.</p>
               <div className="flex flex-wrap justify-center gap-2 pt-2">
                 {['Self-Attention', 'RAG Pipeline', 'LoRA Fine-Tuning', 'ReAct Agent', 'Diffusion Denoising', 'DeepSeek R1', 'Vector Databases'].map((tag) => (
                   <button
                     key={tag}
                     onClick={() => setQuery(tag)}
-                    className="px-2.5 py-1 bg-gray-900 border border-gray-800 hover:border-emerald-500/50 text-[11px] font-mono text-gray-300 hover:text-white rounded-lg cursor-pointer"
+                    className="px-2.5 py-1 bg-[#0B1220] border border-[#1E293B] hover:border-[#06B6D4]/50 text-[11px] font-mono text-[#94A3B8] hover:text-white rounded-lg cursor-pointer"
                   >
                     {tag}
                   </button>
@@ -120,7 +120,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               </div>
             </div>
           ) : results.concepts.length === 0 && results.levels.length === 0 && results.papers.length === 0 ? (
-            <div className="py-8 text-center text-xs text-gray-400">
+            <div className="py-8 text-center text-xs text-[#94A3B8]">
               No matching GenAI concepts found for &quot;{query}&quot;.
             </div>
           ) : (
@@ -128,7 +128,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               {/* Concepts */}
               {results.concepts.length > 0 && (
                 <div className="space-y-1.5">
-                  <div className="text-[10px] font-mono uppercase tracking-widest text-emerald-400 font-bold px-1">
+                  <div className="text-[10px] font-mono uppercase tracking-widest text-[#06B6D4] font-bold px-1">
                     Generative AI Concepts
                   </div>
                   {results.concepts.map((c) => (
@@ -138,18 +138,18 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                         onSelectConcept(c.id);
                         onClose();
                       }}
-                      className="w-full text-left p-3 bg-gray-900/60 hover:bg-gray-800 border border-gray-800 hover:border-emerald-500/40 rounded-xl flex items-center justify-between transition-colors cursor-pointer group"
+                      className="w-full text-left p-3 bg-[#0B1220] hover:bg-[#1E293B] border border-[#1E293B] hover:border-[#06B6D4]/40 rounded-xl flex items-center justify-between transition-colors cursor-pointer group"
                     >
                       <div className="flex items-center gap-2.5">
-                        <BookOpen className="w-4 h-4 text-emerald-400 shrink-0" />
+                        <BookOpen className="w-4 h-4 text-[#06B6D4] shrink-0" />
                         <div>
-                          <div className="font-bold text-xs sm:text-sm text-white group-hover:text-emerald-300">
+                          <div className="font-bold text-xs sm:text-sm text-white group-hover:text-[#06B6D4]">
                             {c.name}
                           </div>
-                          <div className="text-[10px] text-gray-400 line-clamp-1">{c.tagline}</div>
+                          <div className="text-[10px] text-[#94A3B8] line-clamp-1">{c.tagline}</div>
                         </div>
                       </div>
-                      <ArrowRight className="w-3.5 h-3.5 text-gray-500 group-hover:text-emerald-400" />
+                      <ArrowRight className="w-3.5 h-3.5 text-[#64748B] group-hover:text-[#06B6D4]" />
                     </button>
                   ))}
                 </div>
@@ -158,7 +158,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               {/* Research Papers */}
               {results.papers.length > 0 && (
                 <div className="space-y-1.5">
-                  <div className="text-[10px] font-mono uppercase tracking-widest text-purple-400 font-bold px-1">
+                  <div className="text-[10px] font-mono uppercase tracking-widest text-[#2563EB] font-bold px-1">
                     ArXiv Research Papers
                   </div>
                   {results.papers.map(({ conceptId, paper }, i) => (
@@ -168,18 +168,18 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                         onSelectConcept(conceptId);
                         onClose();
                       }}
-                      className="w-full text-left p-3 bg-purple-950/20 hover:bg-purple-950/40 border border-purple-500/20 hover:border-purple-500/40 rounded-xl flex items-center justify-between transition-colors cursor-pointer group"
+                      className="w-full text-left p-3 bg-[#0B1220] hover:bg-[#1E293B] border border-[#1E293B] hover:border-[#2563EB]/40 rounded-xl flex items-center justify-between transition-colors cursor-pointer group"
                     >
                       <div className="flex items-center gap-2.5">
-                        <FileText className="w-4 h-4 text-purple-400 shrink-0" />
+                        <FileText className="w-4 h-4 text-[#2563EB] shrink-0" />
                         <div>
-                          <div className="font-bold text-xs sm:text-sm text-white group-hover:text-purple-300">
+                          <div className="font-bold text-xs sm:text-sm text-white group-hover:text-[#2563EB]">
                             {paper.title} ({paper.year})
                           </div>
-                          <div className="text-[10px] text-gray-400 line-clamp-1">{paper.authors}</div>
+                          <div className="text-[10px] text-[#94A3B8] line-clamp-1">{paper.authors}</div>
                         </div>
                       </div>
-                      <ArrowRight className="w-3.5 h-3.5 text-gray-500 group-hover:text-purple-400" />
+                      <ArrowRight className="w-3.5 h-3.5 text-[#64748B] group-hover:text-[#2563EB]" />
                     </button>
                   ))}
                 </div>
@@ -188,10 +188,10 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           )}
         </div>
 
-        {/* Footer shortcuts */}
-        <div className="p-3 bg-[#080a0f] border-t border-gray-800 flex items-center justify-between text-[11px] text-gray-500 font-mono">
+        {/* Footer */}
+        <div className="p-3 bg-[#0B1220] border-t border-[#1E293B] flex items-center justify-between text-[11px] text-[#64748B] font-mono">
           <span>Navigate with mouse or keyboard</span>
-          <span>GENAI MASTER INDEX</span>
+          <span>GENAI MASTER SEARCH</span>
         </div>
       </div>
     </div>

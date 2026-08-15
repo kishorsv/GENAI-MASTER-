@@ -776,6 +776,7 @@ export const ConceptLearningView: React.FC<ConceptLearningViewProps> = ({
             {/* Reusable Concept Video Component */}
             <ConceptVideoComponent
               conceptId={concept.id}
+              videos={conceptVideos}
               conceptName={concept.name}
               conceptCategory={concept.category}
               userProfile={userProfile}
