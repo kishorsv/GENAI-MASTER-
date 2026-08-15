@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Sparkles,
   BookOpen,
@@ -32,9 +32,14 @@ import {
   Compass,
   Zap,
   Eye,
-  CheckSquare
+  CheckSquare,
+  Youtube,
+  Search,
+  Star,
+  ShieldCheck,
+  Filter
 } from 'lucide-react';
-import { GenAiConcept, UserProfile } from '../../types';
+import { GenAiConcept, UserProfile, GenAiVideoResource } from '../../types';
 import { VisualizerHost } from '../visualizers/VisualizerHost';
 import {
   SUPPORTED_LANGUAGES,
@@ -45,6 +50,12 @@ import {
   getNextConcept,
   getConceptById
 } from '../../data/genAiMasterData';
+import {
+  getVideosForConcept,
+  getYouTubeSearchUrl
+} from '../../data/conceptVideoMapping';
+import { ConceptVideoCard } from './ConceptVideoCard';
+import { VideoEmbedModal } from './VideoEmbedModal';
 
 type LearningStageId = 'learn' | 'watch' | 'visualize' | 'build' | 'test' | 'practice' | 'master';
 
@@ -146,6 +157,7 @@ interface ConceptLearningViewProps {
   onSelectConcept: (conceptId: string) => void;
   onCompleteConcept: (conceptId: string) => void;
   onOpenAiTutor: (initialQuery?: string) => void;
+  onUpdateUserProfile?: (updated: Partial<UserProfile>) => void;
 }
 
 export const ConceptLearningView: React.FC<ConceptLearningViewProps> = ({
@@ -153,17 +165,63 @@ export const ConceptLearningView: React.FC<ConceptLearningViewProps> = ({
   userProfile,
   onSelectConcept,
   onCompleteConcept,
-  onOpenAiTutor
+  onOpenAiTutor,
+  onUpdateUserProfile
 }) => {
   const [activeStage, setActiveStage] = useState<LearningStageId>('learn');
   const [viewMode, setViewMode] = useState<'stepper' | 'all'>('stepper');
   const [completedStages, setCompletedStages] = useState<Record<string, boolean>>({ learn: true });
   const [showTreeBlueprint, setShowTreeBlueprint] = useState<boolean>(true);
+  const [showMatcherPipeline, setShowMatcherPipeline] = useState<boolean>(true);
+  const [activeModalVideo, setActiveModalVideo] = useState<GenAiVideoResource | null>(null);
 
   const [selectedLanguage, setSelectedLanguage] = useState<string>(userProfile.selectedLanguage || 'en');
   const [showLanguageModal, setShowLanguageModal] = useState<boolean>(false);
   const [showPrereqModal, setShowPrereqModal] = useState<boolean>(false);
   const [selectedVideoCategory, setSelectedVideoCategory] = useState<string>('All');
+  
+  // Curated Videos for the Concept
+  const conceptVideos = useMemo(() => {
+    return getVideosForConcept(concept.id, concept.name, concept.category);
+  }, [concept.id, concept.name, concept.category]);
+
+  const getWatchStatus = (videoId: string): 'not_watched' | 'in_progress' | 'watched' => {
+    return userProfile.watchedVideos?.[videoId] || 'not_watched';
+  };
+
+  const handleUpdateWatchStatus = (videoId: string, status: 'not_watched' | 'in_progress' | 'watched') => {
+    if (!onUpdateUserProfile) return;
+    const currentStatus = getWatchStatus(videoId);
+    const updatedWatched = {
+      ...(userProfile.watchedVideos || {}),
+      [videoId]: status
+    };
+
+    let newXp = userProfile.xp;
+    if (status === 'watched' && currentStatus !== 'watched') {
+      newXp += 25;
+    } else if (status !== 'watched' && currentStatus === 'watched') {
+      newXp = Math.max(0, newXp - 25);
+    }
+
+    onUpdateUserProfile({
+      watchedVideos: updatedWatched,
+      xp: newXp
+    });
+  };
+
+  const handleToggleBookmarkVideo = (videoId: string) => {
+    if (!onUpdateUserProfile) return;
+    const currentBookmarks = userProfile.bookmarkedVideoIds || [];
+    const isBookmarked = currentBookmarks.includes(videoId);
+    const updated = isBookmarked
+      ? currentBookmarks.filter((id) => id !== videoId)
+      : [...currentBookmarks, videoId];
+
+    onUpdateUserProfile({
+      bookmarkedVideoIds: updated
+    });
+  };
   
   // Quiz State
   const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
@@ -300,10 +358,16 @@ export const ConceptLearningView: React.FC<ConceptLearningViewProps> = ({
     markStageVisited('practice');
   };
 
-  const filteredVideos =
-    selectedVideoCategory === 'All'
-      ? concept.videos
-      : concept.videos.filter((v) => v.category === selectedVideoCategory);
+  const filteredVideos = useMemo(() => {
+    if (selectedVideoCategory === 'All') return conceptVideos;
+    return conceptVideos.filter(
+      (v) => v.category === selectedVideoCategory || v.difficulty === selectedVideoCategory
+    );
+  }, [conceptVideos, selectedVideoCategory]);
+
+  const watchedCountInThisConcept = useMemo(() => {
+    return conceptVideos.filter((v) => userProfile.watchedVideos?.[v.id] === 'watched').length;
+  }, [conceptVideos, userProfile.watchedVideos]);
 
   // Calculate Quiz Score
   const quizScore = concept.quiz.questions.reduce((acc, q) => {
@@ -704,77 +768,148 @@ export const ConceptLearningView: React.FC<ConceptLearningViewProps> = ({
         )}
 
         {/* ======================================================== */}
-        {/* STAGE 2: 🎥 WATCH (Categorized Video Lectures)          */}
+        {/* STAGE 2: 🎥 WATCH (Intelligent Concept Video Mapping)   */}
         {/* ======================================================== */}
         {(viewMode === 'all' || activeStage === 'watch') && (
           <div id="stage-section-watch" className="space-y-6 animate-fadeIn">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-800 pb-3">
+            {/* Header with Stats & Filter */}
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-gray-800 pb-4">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-red-950 border border-red-500/40 flex items-center justify-center text-red-400 font-mono font-bold text-sm">
+                <div className="w-10 h-10 rounded-xl bg-red-950 border border-red-500/40 flex items-center justify-center text-red-400 font-mono font-bold text-base shadow-lg shadow-red-950/50">
                   02
                 </div>
                 <div>
-                  <h2 className="text-2xl font-extrabold text-white tracking-tight flex items-center gap-2">
-                    <Video className="w-6 h-6 text-red-400" />
-                    STAGE 2: WATCH (Beginner, Technical &amp; Advanced Lectures)
-                  </h2>
-                  <p className="text-xs text-gray-400 font-mono">
-                    Curated video stream breakdown across difficulty levels and languages
+                  <div className="flex items-center gap-2">
+                    <h2 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight flex items-center gap-2">
+                      <Video className="w-5 h-5 text-red-400" />
+                      STAGE 2: WATCH (Intelligent Video Mapping)
+                    </h2>
+                    <span className="px-2 py-0.5 rounded bg-red-950 border border-red-500/40 text-red-300 text-[10px] font-mono font-bold">
+                      {watchedCountInThisConcept}/{conceptVideos.length} Watched
+                    </span>
+                  </div>
+                  <p className="text-xs text-gray-400 font-mono mt-0.5">
+                    Verified YouTube lectures mapped specifically to <strong>"{concept.name}"</strong>
                   </p>
                 </div>
               </div>
 
-              {/* Category Filter Pills */}
-              <div className="flex flex-wrap gap-1.5 bg-gray-900/80 p-1 rounded-xl border border-gray-800 text-xs font-mono">
-                {['All', 'Beginner', 'Visual', 'Practical', 'Advanced', 'Research'].map((cat) => (
-                  <button
-                    key={cat}
-                    onClick={() => setSelectedVideoCategory(cat)}
-                    className={`px-3 py-1 rounded-lg transition cursor-pointer ${
-                      selectedVideoCategory === cat
-                        ? 'bg-red-600 text-white font-bold'
-                        : 'text-gray-400 hover:text-white'
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                ))}
+              {/* Action Buttons: Toggle Matching Blueprint & Level Filter */}
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  onClick={() => setShowMatcherPipeline(!showMatcherPipeline)}
+                  className="px-3 py-1.5 rounded-xl bg-gray-900 hover:bg-gray-800 border border-gray-800 text-xs font-mono text-cyan-300 flex items-center gap-1.5 transition"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
+                  <span>{showMatcherPipeline ? 'Hide' : 'Show'} AI Mapping Blueprint</span>
+                </button>
+
+                {/* Category Filter Pills */}
+                <div className="flex flex-wrap gap-1 bg-gray-900/90 p-1 rounded-xl border border-gray-800 text-xs font-mono">
+                  {['All', 'Beginner', 'Technical', 'Advanced'].map((cat) => (
+                    <button
+                      key={cat}
+                      onClick={() => setSelectedVideoCategory(cat)}
+                      className={`px-2.5 py-1 rounded-lg transition cursor-pointer ${
+                        selectedVideoCategory === cat
+                          ? 'bg-red-600 text-white font-bold'
+                          : 'text-gray-400 hover:text-white'
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
 
-            {/* Video Cards Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredVideos.map((video) => (
-                <a
-                  key={video.id}
-                  href={video.youtubeUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="group flex flex-col justify-between p-5 rounded-2xl bg-[#0b0d14] hover:bg-[#10131d] border border-gray-800 hover:border-red-500/50 transition-all shadow-md"
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between text-[11px] font-mono text-gray-400">
-                      <span className="px-2.5 py-0.5 rounded-md bg-red-950/90 text-red-300 font-bold border border-red-800/60">
-                        {video.category} Lecture
-                      </span>
-                      <span>⏱️ {video.duration}</span>
-                    </div>
-
-                    <h4 className="text-sm font-bold text-white group-hover:text-red-300 transition line-clamp-2">
-                      {video.title}
-                    </h4>
-                    <span className="text-xs text-gray-400 block font-sans">Instructor: {video.creator}</span>
-                  </div>
-
-                  <div className="flex items-center justify-between pt-4 mt-4 border-t border-gray-800 text-xs font-mono">
-                    <span className="text-emerald-400 font-medium">{video.languageLabel}</span>
-                    <span className="flex items-center gap-1.5 text-red-400 font-bold group-hover:translate-x-1 transition">
-                      <Play className="w-3.5 h-3.5 fill-red-400 text-red-400" />
-                      Watch on YouTube
+            {/* Concept-to-Video Intelligent Matching Pipeline Blueprint */}
+            {showMatcherPipeline && (
+              <div className="p-4 sm:p-5 rounded-2xl bg-[#070913] border border-red-500/30 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Youtube className="w-4 h-4 text-red-400" />
+                    <span className="text-xs font-mono font-bold text-red-300 uppercase tracking-wider">
+                      Concept-to-Video Match Engine Pipeline
                     </span>
                   </div>
-                </a>
+                  <span className="text-[10px] font-mono text-emerald-400 bg-emerald-950/80 px-2 py-0.5 rounded border border-emerald-500/30 font-bold">
+                    ✓ Verified Quality Guarantee
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs font-mono">
+                  {/* Step 1: Note Concept Extraction */}
+                  <div className="p-3 rounded-xl bg-[#0a0d17] border border-gray-800 space-y-1">
+                    <span className="text-[10px] text-gray-500 font-bold block">STEP 1: EXTRACTION</span>
+                    <p className="text-white font-bold truncate">"{concept.name}"</p>
+                    <span className="text-[11px] text-gray-400 font-sans block">{concept.category} domain</span>
+                  </div>
+
+                  {/* Step 2: Live YouTube Query Formulator */}
+                  <div className="p-3 rounded-xl bg-[#0a0d17] border border-gray-800 space-y-1">
+                    <span className="text-[10px] text-cyan-400 font-bold block">STEP 2: QUERY SYNTHESIS</span>
+                    <p className="text-cyan-200 font-mono text-[11px] truncate">
+                      "{concept.name.toLowerCase()} explained code"
+                    </p>
+                    <span className="text-[10px] text-gray-400 font-sans block">3-Tier Search Syntax</span>
+                  </div>
+
+                  {/* Step 3: Creator & Topic Verification */}
+                  <div className="p-3 rounded-xl bg-[#0a0d17] border border-gray-800 space-y-1">
+                    <span className="text-[10px] text-amber-400 font-bold block">STEP 3: SOURCE CURATION</span>
+                    <p className="text-amber-200 font-bold text-[11px] truncate">Karpathy, 3Blue1Brown, Stanford</p>
+                    <span className="text-[10px] text-gray-400 font-sans block">95%+ Relevance Cutoff</span>
+                  </div>
+
+                  {/* Step 4: Multi-Tier Output */}
+                  <div className="p-3 rounded-xl bg-[#0a0d17] border border-gray-800 space-y-1">
+                    <span className="text-[10px] text-emerald-400 font-bold block">STEP 4: ATTACHED VIDEOS</span>
+                    <p className="text-emerald-200 font-bold text-[11px]">{conceptVideos.length} Mapped Lectures</p>
+                    <span className="text-[10px] text-gray-400 font-sans block">Beginner → Advanced</span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Video Cards Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {filteredVideos.map((video) => (
+                <ConceptVideoCard
+                  key={video.id}
+                  video={video}
+                  conceptName={concept.name}
+                  watchStatus={getWatchStatus(video.id)}
+                  onUpdateWatchStatus={(status) => handleUpdateWatchStatus(video.id, status)}
+                  isBookmarked={(userProfile.bookmarkedVideoIds || []).includes(video.id)}
+                  onToggleBookmark={() => handleToggleBookmarkVideo(video.id)}
+                  onOpenEmbedModal={(v) => setActiveModalVideo(v)}
+                />
               ))}
+            </div>
+
+            {/* YouTube Live Search Fallback Box */}
+            <div className="p-5 rounded-2xl bg-gradient-to-r from-red-950/40 via-gray-900 to-gray-950 border border-red-500/20 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-lg">
+              <div className="space-y-1 text-center sm:text-left">
+                <div className="flex items-center justify-center sm:justify-start gap-2">
+                  <Youtube className="w-4 h-4 text-red-500" />
+                  <h4 className="text-sm font-bold text-white">Need alternative lectures or coding walkthroughs?</h4>
+                </div>
+                <p className="text-xs text-gray-400 font-sans">
+                  Query our verified YouTube educational algorithm for additional tutorials on "{concept.name}".
+                </p>
+              </div>
+
+              <a
+                href={getYouTubeSearchUrl(concept.name, concept.category, selectedVideoCategory)}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-mono font-bold text-xs uppercase tracking-wider transition shrink-0 shadow-lg shadow-red-950/40"
+              >
+                <Search className="w-4 h-4" />
+                <span>Search "{concept.name}" on YouTube</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
             </div>
 
             {/* Stepper Navigation Buttons */}
@@ -1468,6 +1603,17 @@ print(f"[STATUS] Pipeline output tensor shape: {result.shape}")`}</pre>
           </div>
         </div>
       )}
+      {/* VIDEO EMBED MODAL */}
+      <VideoEmbedModal
+        video={activeModalVideo}
+        conceptName={concept.name}
+        isOpen={Boolean(activeModalVideo)}
+        onClose={() => setActiveModalVideo(null)}
+        watchStatus={activeModalVideo ? getWatchStatus(activeModalVideo.id) : 'not_watched'}
+        onUpdateWatchStatus={(st) => activeModalVideo && handleUpdateWatchStatus(activeModalVideo.id, st)}
+        isBookmarked={Boolean(activeModalVideo && (userProfile.bookmarkedVideoIds || []).includes(activeModalVideo.id))}
+        onToggleBookmark={() => activeModalVideo && handleToggleBookmarkVideo(activeModalVideo.id)}
+      />
     </div>
   );
 };

@@ -29,9 +29,11 @@ export type GenAiLevelCategory =
 
 export interface GenAiVideoResource {
   id: string;
+  videoId?: string;
   title: string;
   creator: string;
-  category: 'Beginner' | 'Visual' | 'Practical' | 'Advanced' | 'Research' | string;
+  channel?: string;
+  category: 'Beginner' | 'Visual' | 'Practical' | 'Technical' | 'Advanced' | 'Research' | string;
   language: string;
   languageLabel: string;
   duration: string;
@@ -39,6 +41,16 @@ export interface GenAiVideoResource {
   youtubeUrl: string;
   thumbnail?: string;
   verifiedOfficial?: boolean;
+  verified?: boolean;
+  description?: string;
+  topicsCovered?: string[];
+  relevanceScore?: number; // e.g. 98 -> 98% Match
+  relevanceStars?: number; // e.g. 5
+  alsoCovers?: string[];
+  source?: string;
+  searchQueryFallback?: string;
+  conceptId?: string;
+  moduleId?: string;
 }
 
 export interface GenAiDocResource {
@@ -191,6 +203,8 @@ export interface UserProfile {
   quizScores: Record<string, number>;
   masteredTestIds?: string[];
   bookmarks: string[];
+  bookmarkedVideoIds?: string[];
+  watchedVideos?: Record<string, 'not_watched' | 'in_progress' | 'watched'>;
   currentConceptId?: string;
   certificates?: Certificate[];
   unlockedBadges?: string[];
