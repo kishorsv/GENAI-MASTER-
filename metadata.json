@@ -1,0 +1,7 @@
+{
+  "name": "GENAI MASTER",
+  "description": "Comprehensive interactive platform to learn and master Generative AI from fundamentals to Transformers, LLMs, RAG, AI Agents, Fine-Tuning, and Research.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+
