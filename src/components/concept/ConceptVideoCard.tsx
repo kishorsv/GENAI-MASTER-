@@ -176,34 +176,34 @@ export const ConceptVideoCard: React.FC<ConceptVideoCardProps> = ({
           <div className="flex items-center gap-1 bg-gray-900 p-0.5 rounded-lg border border-gray-800 text-[10px]">
             <button
               onClick={() => onUpdateWatchStatus('not_watched')}
-              className={`px-2 py-0.5 rounded transition ${
+              className={`px-2 py-0.5 rounded transition cursor-pointer ${
                 watchStatus === 'not_watched'
-                  ? 'bg-gray-800 text-gray-200 font-bold'
-                  : 'text-gray-500 hover:text-gray-300'
+                  ? 'bg-[#1E293B] text-[#F8FAFC] font-bold border border-[#334155]'
+                  : 'text-[#64748B] hover:text-[#94A3B8]'
               }`}
             >
-              ○ Unwatched
+              Not Watched
             </button>
             <button
               onClick={() => onUpdateWatchStatus('in_progress')}
-              className={`px-2 py-0.5 rounded transition ${
+              className={`px-2 py-0.5 rounded transition cursor-pointer ${
                 watchStatus === 'in_progress'
-                  ? 'bg-amber-900/70 text-amber-200 font-bold border border-amber-600/40'
-                  : 'text-gray-500 hover:text-gray-300'
+                  ? 'bg-amber-950/80 text-amber-300 font-bold border border-amber-500/50'
+                  : 'text-[#64748B] hover:text-[#94A3B8]'
               }`}
             >
-              ◐ In Progress
+              In Progress
             </button>
             <button
               onClick={() => onUpdateWatchStatus('watched')}
-              className={`flex items-center gap-0.5 px-2 py-0.5 rounded transition ${
+              className={`flex items-center gap-1 px-2 py-0.5 rounded transition cursor-pointer ${
                 watchStatus === 'watched'
-                  ? 'bg-emerald-600 text-white font-bold shadow'
-                  : 'text-gray-500 hover:text-emerald-400'
+                  ? 'bg-emerald-600 text-white font-bold shadow-sm'
+                  : 'text-[#64748B] hover:text-emerald-400'
               }`}
             >
               <Check className="w-3 h-3" />
-              <span>✓ Watched</span>
+              <span>Watched</span>
             </button>
           </div>
         </div>

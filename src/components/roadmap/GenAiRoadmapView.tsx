@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Sparkles,
   Search,
@@ -28,10 +28,16 @@ import {
   Target,
   BarChart2,
   ShieldCheck,
-  ExternalLink
+  ExternalLink,
+  Sliders,
+  Send,
+  Binary,
+  Bot
 } from 'lucide-react';
 import { ALL_GENAI_LEVELS, ALL_GENAI_CONCEPTS } from '../../data/genAiMasterData';
 import { GenAiLevel, GenAiConcept, UserProfile } from '../../types';
+import { TiltCard } from './TiltCard';
+import { AiPipelineFlow } from './AiPipelineFlow';
 
 interface GenAiRoadmapViewProps {
   userProfile: UserProfile;
@@ -48,22 +54,54 @@ export const GenAiRoadmapView: React.FC<GenAiRoadmapViewProps> = ({
 }) => {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
-  const [viewMode, setViewMode] = useState<'track' | 'grid'>('track');
-  const [completedMission, setCompletedMission] = useState<boolean>(false);
+  const [viewMode, setViewMode] = useState<'timeline' | 'grid'>('timeline');
   const [activeLevelAccordion, setActiveLevelAccordion] = useState<string | null>('lvl-04');
+  const [floatingXp, setFloatingXp] = useState<number | null>(null);
 
-  // Mission Checklist items
+  // Daily Mission state
   const [missionTasks, setMissionTasks] = useState([
-    { id: 1, text: 'Understand dense vector embeddings', done: true },
-    { id: 2, text: 'Create document chunks with overlap', done: true },
-    { id: 3, text: 'Generate dense vectors with bge-large', done: true },
-    { id: 4, text: 'Perform cosine similarity search', done: false },
-    { id: 5, text: 'Generate grounded final response', done: false }
+    { id: 1, text: 'Understand dense vector embeddings (bge-large)', done: true },
+    { id: 2, text: 'Construct document chunks with 10% sliding overlap', done: true },
+    { id: 3, text: 'Index 1,000 documents into Qdrant Vector Collection', done: true },
+    { id: 4, text: 'Perform Hybrid BM25 + Cosine Similarity search', done: false },
+    { id: 5, text: 'Synthesize grounded answer with Gemini 2.5 Flash', done: false }
   ]);
+
+  // Dark Sandbox Mini Live State
+  const [sandboxPrompt, setSandboxPrompt] = useState('Analyze multi-head latent attention memory footprint vs standard MHA.');
+  const [sandboxTemperature, setSandboxTemperature] = useState(0.3);
+  const [sandboxOutput, setSandboxOutput] = useState(
+    'MLA (Multi-Head Latent Attention) projects Key & Value matrices into a low-rank latent vector prior to caching. This reduces KV-cache memory bandwidth by ~93.3% relative to standard Multi-Head Attention (MHA).'
+  );
+  const [isInferencing, setIsInferencing] = useState(false);
+
+  const handleRunInference = () => {
+    setIsInferencing(true);
+    setTimeout(() => {
+      setSandboxOutput(
+        `[vLLM FP8 Engine] Processed prompt "${sandboxPrompt.slice(0, 32)}..." at temp=${sandboxTemperature}.\n` +
+        `• KV-Cache Allocation: 0.84 GB / 80GB VRAM\n` +
+        `• Time-To-First-Token (TTFT): 42ms\n` +
+        `• Generation Speed: 148.6 tokens/sec\n` +
+        `• Softmax Attention Distribution: Normal (Max Logit: 14.88)`
+      );
+      setIsInferencing(false);
+    }, 600);
+  };
 
   const toggleTask = (id: number) => {
     setMissionTasks((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, done: !t.done } : t))
+      prev.map((t) => {
+        if (t.id === id) {
+          const newDone = !t.done;
+          if (newDone) {
+            setFloatingXp(100);
+            setTimeout(() => setFloatingXp(null), 1600);
+          }
+          return { ...t, done: newDone };
+        }
+        return t;
+      })
     );
   };
 
@@ -88,49 +126,6 @@ export const GenAiRoadmapView: React.FC<GenAiRoadmapViewProps> = ({
     'GenAI Research'
   ];
 
-  const skillMapData = [
-    { name: 'LLMs', percent: 84, level: 'Advanced' },
-    { name: 'Prompt Engineering', percent: 91, level: 'Master' },
-    { name: 'Transformers', percent: 88, level: 'Advanced' },
-    { name: 'Vector Databases', percent: 78, level: 'Intermediate' },
-    { name: 'RAG Systems', percent: 72, level: 'Intermediate' },
-    { name: 'AI Agents', percent: 61, level: 'Intermediate' },
-    { name: 'Evaluation & Benchmarks', percent: 65, level: 'Intermediate' },
-    { name: 'AI Security & Guardrails', percent: 50, level: 'Foundational' },
-    { name: 'Fine-Tuning (LoRA/PEFT)', percent: 43, level: 'Foundational' },
-    { name: 'MLOps & Inference Sizing', percent: 32, level: 'Foundational' }
-  ];
-
-  const recentActivity = [
-    {
-      date: 'Today',
-      title: 'Completed Transformer Architecture',
-      xp: '+80 XP',
-      type: 'concept'
-    },
-    {
-      date: 'Yesterday',
-      title: 'Completed Prompt Engineering Quiz',
-      xp: '+50 XP',
-      type: 'quiz'
-    },
-    {
-      date: 'Aug 13',
-      title: 'Finished Attention Mechanism Deep-Dive',
-      xp: '+100 XP',
-      type: 'research'
-    }
-  ];
-
-  const achievements = [
-    { id: 1, icon: '🏆', title: 'First RAG Pipeline', desc: 'Hybrid retrieval + RRF' },
-    { id: 2, icon: '⚡', title: '14 Day Streak', desc: 'Consistent engineering flow' },
-    { id: 3, icon: '🧠', title: 'Prompt Engineer', desc: 'Chain-of-Thought & DSPy' },
-    { id: 4, icon: '🔬', title: 'Research Explorer', desc: 'ArXiv landmark papers read' },
-    { id: 5, icon: '🤖', title: 'Agent Builder', desc: 'ReAct loops with tools' },
-    { id: 6, icon: '🚀', title: 'Deployment Ready', desc: 'vLLM & KV-Cache sized' }
-  ];
-
   const filteredLevels = useMemo(() => {
     return ALL_GENAI_LEVELS.filter((lvl) => {
       const matchesCategory =
@@ -138,51 +133,51 @@ export const GenAiRoadmapView: React.FC<GenAiRoadmapViewProps> = ({
       const matchesSearch =
         searchQuery.trim() === '' ||
         lvl.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        lvl.concepts.some(
-          (c) =>
-            c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            c.tagline.toLowerCase().includes(searchQuery.toLowerCase())
-        );
+        lvl.tagline.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        lvl.concepts.some((c) => c.name.toLowerCase().includes(searchQuery.toLowerCase()));
       return matchesCategory && matchesSearch;
     });
   }, [selectedCategory, searchQuery]);
 
+  const completedCount = userProfile.completedConceptIds?.length || 3;
   const totalConcepts = ALL_GENAI_CONCEPTS.length;
-  const completedCount = userProfile.completedConceptIds.length;
-  const progressPercent =
-    totalConcepts > 0 ? Math.round((completedCount / totalConcepts) * 100) : 0;
-
-  const currentConceptId = userProfile.currentConceptId || 'c-rag-fundamentals';
+  const progressPercent = Math.round((completedCount / Math.max(1, totalConcepts)) * 100);
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10 text-[#F8FAFC]">
-      {/* 1. DASHBOARD HERO SECTION */}
-      <section className="relative overflow-hidden rounded-3xl bg-[#111827] border border-[#1E293B] p-6 sm:p-8 lg:p-10 shadow-2xl">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-[#06B6D4]/10 via-[#2563EB]/5 to-transparent blur-3xl pointer-events-none" />
+    <div className="space-y-16 py-6 font-sans">
+      {/* 1. EDITORIAL HERO SECTION */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          {/* Left Column: Hero Editorial Typography */}
+          <div className="lg:col-span-8 space-y-6 flex flex-col justify-between">
+            <div className="space-y-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-[#111111] text-[#F4F0E8] text-xs font-mono font-bold tracking-widest uppercase">
+                <span className="w-2 h-2 rounded-full bg-[#C5A059]" />
+                <span>YOUR AI ENGINEERING JOURNEY</span>
+              </div>
 
-        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          {/* Left Column: Headline and Call to Actions */}
-          <div className="lg:col-span-7 space-y-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#06B6D4]/10 border border-[#06B6D4]/30 text-[#06B6D4] text-xs font-mono font-bold tracking-wider uppercase">
-              <Sparkles className="w-3.5 h-3.5" />
-              YOUR AI ENGINEERING JOURNEY
+              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-editorial font-bold text-[#111111] leading-[1.08] tracking-tight">
+                MASTER GENERATIVE AI.<br />
+                <span className="text-[#4A4742] italic">BUILD WHAT COMES NEXT.</span>
+              </h1>
+
+              <p className="text-base sm:text-lg text-[#4A4742] max-w-2xl font-sans leading-relaxed">
+                The master-level engineering platform and workstation for Transformers, Scaled Dot-Product Attention, Hybrid RAG, Autonomous ReAct Agents, and Production MLOps.
+              </p>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-extrabold tracking-tight text-white leading-tight">
-              Master Generative AI from Foundations to Production
-            </h1>
-
-            <p className="text-sm sm:text-base text-[#94A3B8] max-w-2xl leading-relaxed">
-              Build the knowledge, systems, and practical skills required to design, evaluate, deploy, and scale modern generative AI applications.
-            </p>
-
-            <div className="pt-2 flex flex-wrap items-center gap-3">
+            {/* Action Buttons Group */}
+            <div className="flex flex-wrap items-center gap-3 pt-2">
               <button
-                onClick={() => onSelectConcept(currentConceptId)}
-                className="px-5 py-3 rounded-xl bg-gradient-to-r from-[#06B6D4] to-[#2563EB] hover:opacity-95 text-[#0B1220] font-heading font-bold text-sm flex items-center gap-2 shadow-lg shadow-[#06B6D4]/25 transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+                onClick={() => {
+                  const current = ALL_GENAI_CONCEPTS.find((c) => c.id === userProfile.currentConceptId) || ALL_GENAI_CONCEPTS[2];
+                  onSelectConcept(current.id);
+                }}
+                className="flex items-center gap-2 px-6 py-3 rounded-xl bg-[#111111] hover:bg-[#242220] text-[#F4F0E8] font-mono font-bold text-xs uppercase tracking-wider transition-all duration-200 shadow-md hover:scale-[1.02] active:scale-[0.98] cursor-pointer group"
+                data-cursor-text="CONTINUE"
               >
-                <span>Continue Learning</span>
-                <ArrowRight className="w-4 h-4" />
+                <span>CONTINUE LEARNING</span>
+                <ArrowRight className="w-4 h-4 text-[#C5A059] group-hover:translate-x-1 transition-transform" />
               </button>
 
               <button
@@ -190,574 +185,396 @@ export const GenAiRoadmapView: React.FC<GenAiRoadmapViewProps> = ({
                   const el = document.getElementById('curriculum-timeline-section');
                   el?.scrollIntoView({ behavior: 'smooth' });
                 }}
-                className="px-5 py-3 rounded-xl bg-[#1E293B] hover:bg-[#334155] border border-[#334155] text-white font-heading font-bold text-sm flex items-center gap-2 transition-colors cursor-pointer"
+                className="px-5 py-3 rounded-xl bg-[#FFFFFF] hover:bg-[#EEE9DF] border border-[#111111]/30 hover:border-[#111111] text-[#111111] font-mono font-bold text-xs uppercase tracking-wider transition shadow-sm cursor-pointer"
+                data-cursor-text="VIEW"
               >
-                <BookOpen className="w-4 h-4 text-[#06B6D4]" />
-                <span>View Curriculum</span>
+                VIEW CURRICULUM
               </button>
-            </div>
-          </div>
 
-          {/* Right Column: Compact Progress Visualizer */}
-          <div className="lg:col-span-5">
-            <div className="p-6 rounded-2xl bg-[#0B1220] border border-[#1E293B] space-y-4 shadow-xl">
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="text-[11px] font-mono text-[#06B6D4] font-bold uppercase tracking-wider block">
-                    TRACK PROGRESS
-                  </span>
-                  <h3 className="text-base sm:text-lg font-heading font-bold text-white">
-                    GENAI ENGINEERING
-                  </h3>
-                </div>
-                <div className="px-3 py-1 rounded-lg bg-[#D4A72C]/10 border border-[#D4A72C]/30 text-[#D4A72C] font-mono font-bold text-xs">
-                  LEVEL 04
-                </div>
-              </div>
-
-              {/* Progress bar */}
-              <div className="space-y-1.5">
-                <div className="flex justify-between text-xs font-mono">
-                  <span className="text-[#94A3B8]">Curriculum Completion</span>
-                  <span className="text-[#06B6D4] font-bold">72%</span>
-                </div>
-                <div className="w-full bg-[#1E293B] h-3 rounded-full overflow-hidden p-0.5 border border-[#334155]">
-                  <div
-                    className="h-full bg-gradient-to-r from-[#06B6D4] to-[#2563EB] rounded-full transition-all duration-500"
-                    style={{ width: '72%' }}
-                  />
-                </div>
-              </div>
-
-              <div className="pt-2 border-t border-[#1E293B] flex items-center justify-between text-xs">
-                <div>
-                  <span className="text-[10px] text-[#64748B] uppercase font-mono block">Total XP</span>
-                  <span className="text-sm font-bold text-white font-mono">{userProfile.xp.toLocaleString()} XP</span>
-                </div>
-                <div className="text-right">
-                  <span className="text-[10px] text-[#64748B] uppercase font-mono block">Next Milestone</span>
-                  <span className="text-xs font-bold text-[#06B6D4] font-sans">RAG Systems</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. FOUR COMPACT LEARNING PROGRESS METRIC CARDS */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Card 1 */}
-        <div className="p-5 rounded-2xl bg-[#111827] border border-[#1E293B] hover:border-[#06B6D4]/40 transition-all space-y-2 shadow-lg">
-          <div className="flex items-center justify-between text-[#94A3B8]">
-            <span className="text-xs font-mono font-semibold uppercase tracking-wider">Current Level</span>
-            <div className="p-2 rounded-lg bg-[#06B6D4]/10 text-[#06B6D4]">
-              <Zap className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-2xl font-heading font-extrabold text-white">Level 4</div>
-          <p className="text-xs text-[#94A3B8] font-sans">Foundation → Intermediate</p>
-        </div>
-
-        {/* Card 2 */}
-        <div className="p-5 rounded-2xl bg-[#111827] border border-[#1E293B] hover:border-[#D4A72C]/40 transition-all space-y-2 shadow-lg">
-          <div className="flex items-center justify-between text-[#94A3B8]">
-            <span className="text-xs font-mono font-semibold uppercase tracking-wider">Learning Streak</span>
-            <div className="p-2 rounded-lg bg-[#D4A72C]/10 text-[#D4A72C]">
-              <Flame className="w-4 h-4 fill-[#D4A72C]" />
-            </div>
-          </div>
-          <div className="text-2xl font-heading font-extrabold text-white">14 Days</div>
-          <p className="text-xs text-[#D4A72C] font-mono font-medium">+120 XP today</p>
-        </div>
-
-        {/* Card 3 */}
-        <div className="p-5 rounded-2xl bg-[#111827] border border-[#1E293B] hover:border-emerald-500/40 transition-all space-y-2 shadow-lg">
-          <div className="flex items-center justify-between text-[#94A3B8]">
-            <span className="text-xs font-mono font-semibold uppercase tracking-wider">Courses Completed</span>
-            <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400">
-              <CheckCircle2 className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-2xl font-heading font-extrabold text-white">27 / 42</div>
-          <p className="text-xs text-emerald-400 font-mono font-medium">64% Mastery</p>
-        </div>
-
-        {/* Card 4 */}
-        <div className="p-5 rounded-2xl bg-[#111827] border border-[#1E293B] hover:border-purple-500/40 transition-all space-y-2 shadow-lg">
-          <div className="flex items-center justify-between text-[#94A3B8]">
-            <span className="text-xs font-mono font-semibold uppercase tracking-wider">AI Skills</span>
-            <div className="p-2 rounded-lg bg-purple-500/10 text-purple-400">
-              <Brain className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-2xl font-heading font-extrabold text-white">18 Mastered</div>
-          <p className="text-xs text-[#94A3B8] font-sans">6 in progress</p>
-        </div>
-      </section>
-
-      {/* 3. CONTINUE LEARNING & DAILY MISSION GRID */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Continue Learning Featured Card */}
-        <div className="lg:col-span-7 p-6 sm:p-7 rounded-3xl bg-[#111827] border border-[#1E293B] space-y-5 shadow-xl">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-[#06B6D4] animate-pulse" />
-              <span className="text-xs font-mono font-bold text-[#06B6D4] uppercase tracking-wider">
-                CONTINUE LEARNING
-              </span>
-            </div>
-            <span className="px-2.5 py-0.5 rounded-full bg-[#1E293B] border border-[#334155] text-[11px] font-mono text-[#94A3B8]">
-              Level 04
-            </span>
-          </div>
-
-          <div>
-            <h3 className="text-xl sm:text-2xl font-heading font-bold text-white tracking-tight">
-              Retrieval-Augmented Generation
-            </h3>
-            <p className="text-xs sm:text-sm text-[#94A3B8] mt-1 leading-relaxed">
-              Enterprise architecture combining dense semantic retrieval, reciprocal rank fusion, and grounded generation.
-            </p>
-          </div>
-
-          {/* Topic Pills */}
-          <div className="space-y-1.5">
-            <span className="text-[11px] font-mono text-[#64748B] uppercase">Current Topics:</span>
-            <div className="flex flex-wrap gap-1.5">
-              {['Embeddings', 'Vector Databases', 'Chunking', 'Retrieval', 'Reranking'].map((topic) => (
-                <span
-                  key={topic}
-                  className="px-2.5 py-1 rounded-lg bg-[#0B1220] border border-[#1E293B] text-xs font-mono text-gray-300"
+              {onOpenAiTutor && (
+                <button
+                  onClick={() => onOpenAiTutor('Scaled Dot-Product Attention & Multi-Head Projections')}
+                  className="flex items-center gap-2 px-5 py-3 rounded-xl bg-[#FAF8F2] hover:bg-[#EEE9DF] border-2 border-[#111111] text-[#111111] font-mono font-bold text-xs uppercase tracking-wider transition shadow-sm cursor-pointer"
+                  data-cursor-text="MENTOR"
                 >
-                  {topic}
-                </span>
-              ))}
+                  <Sparkles className="w-3.5 h-3.5 text-[#B8860B]" />
+                  <span>✦ ASK AI MENTOR</span>
+                </button>
+              )}
             </div>
           </div>
 
-          {/* Progress & Launch Button */}
-          <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-[#1E293B]">
-            <div className="space-y-1 flex-1 max-w-xs">
-              <div className="flex justify-between text-xs font-mono">
-                <span className="text-[#94A3B8]">Progress</span>
-                <span className="text-[#06B6D4] font-bold">72%</span>
-              </div>
-              <div className="w-full bg-[#1E293B] h-2 rounded-full overflow-hidden">
-                <div className="h-full bg-[#06B6D4] rounded-full" style={{ width: '72%' }} />
-              </div>
-            </div>
-
-            <button
-              onClick={() => onSelectConcept('c-rag-fundamentals')}
-              className="px-5 py-2.5 rounded-xl bg-[#06B6D4] hover:bg-[#22D3EE] text-[#0B1220] font-heading font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md shadow-[#06B6D4]/20"
+          {/* Right Column: Live Technical System Status Card */}
+          <div className="lg:col-span-4">
+            <TiltCard
+              className="h-full bg-[#111111] text-[#F4F0E8] border-2 border-[#111111] rounded-2xl p-6 flex flex-col justify-between card-editorial-shadow font-mono space-y-6"
+              cursorText="STATUS"
             >
-              <span>Continue</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-
-        {/* Daily Mission / Today's Challenge */}
-        <div className="lg:col-span-5 p-6 sm:p-7 rounded-3xl bg-[#111827] border border-[#1E293B] space-y-4 shadow-xl">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Target className="w-4 h-4 text-[#D4A72C]" />
-              <span className="text-xs font-mono font-bold text-[#D4A72C] uppercase tracking-wider">
-                TODAY'S MISSION
-              </span>
-            </div>
-            <span className="px-2.5 py-0.5 rounded-full bg-[#D4A72C]/10 border border-[#D4A72C]/30 text-[11px] font-mono text-[#D4A72C] font-bold">
-              +100 XP
-            </span>
-          </div>
-
-          <div>
-            <h4 className="text-base font-heading font-bold text-white">
-              Build a basic RAG pipeline
-            </h4>
-            <p className="text-xs text-[#94A3B8] mt-0.5">
-              Complete the pipeline checklist to claim daily XP.
-            </p>
-          </div>
-
-          {/* Interactive Checklist */}
-          <div className="space-y-2 text-xs">
-            {missionTasks.map((t) => (
-              <button
-                key={t.id}
-                onClick={() => toggleTask(t.id)}
-                className={`w-full flex items-center justify-between p-2 rounded-xl text-left transition border cursor-pointer ${
-                  t.done
-                    ? 'bg-[#0B1220] border-emerald-500/30 text-[#94A3B8]'
-                    : 'bg-[#1E293B]/60 border-[#334155] text-white hover:border-[#06B6D4]/40'
-                }`}
-              >
-                <div className="flex items-center gap-2.5">
-                  <div
-                    className={`w-4 h-4 rounded flex items-center justify-center text-[10px] ${
-                      t.done
-                        ? 'bg-emerald-500 text-[#0B1220] font-bold'
-                        : 'border border-[#64748B]'
-                    }`}
-                  >
-                    {t.done && <Check className="w-3 h-3" />}
-                  </div>
-                  <span className={t.done ? 'line-through text-[#64748B]' : ''}>{t.text}</span>
+              <div className="space-y-4">
+                <div className="flex items-center justify-between border-b border-[#242220] pb-3 text-xs">
+                  <span className="text-[#77736C]">SYSTEM TELEMETRY</span>
+                  <span className="flex items-center gap-1.5 text-emerald-400 font-bold">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                    ONLINE
+                  </span>
                 </div>
-              </button>
-            ))}
-          </div>
 
-          <button
-            onClick={() => {
-              setCompletedMission(true);
-              onSelectConcept('c-rag-fundamentals');
-            }}
-            className="w-full py-2.5 rounded-xl bg-[#1E293B] hover:bg-[#06B6D4] hover:text-[#0B1220] text-[#06B6D4] border border-[#06B6D4]/30 font-heading font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-          >
-            <span>{completedMission ? '✓ Mission Completed (+100 XP)' : 'Start Mission →'}</span>
-          </button>
+                <div className="space-y-2">
+                  <div className="text-[11px] text-[#77736C] uppercase">MODEL KNOWLEDGE</div>
+                  <div className="text-lg font-bold text-[#F4F0E8] flex items-center justify-between">
+                    <span>██████████████░░</span>
+                    <span className="text-[#C5A059]">86%</span>
+                  </div>
+                </div>
+
+                <div className="space-y-1 text-xs">
+                  <div className="flex justify-between py-1 border-b border-[#242220]">
+                    <span className="text-[#77736C]">ENGINEERING LEVEL</span>
+                    <span className="text-[#C5A059] font-bold">LEVEL 04 / 19</span>
+                  </div>
+                  <div className="flex justify-between py-1 border-b border-[#242220]">
+                    <span className="text-[#77736C]">INFERENCE KERNEL</span>
+                    <span className="text-[#F4F0E8]">vLLM v0.6 + FlashAttn</span>
+                  </div>
+                  <div className="flex justify-between py-1 border-b border-[#242220]">
+                    <span className="text-[#77736C]">RETRIEVAL TOP-K</span>
+                    <span className="text-[#F4F0E8]">Qdrant Dense + BM25</span>
+                  </div>
+                  <div className="flex justify-between py-1">
+                    <span className="text-[#77736C]">STUDY STREAK</span>
+                    <span className="text-amber-300 font-bold">🔥 14 DAYS ACTIVE</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-2 text-[10px] text-[#77736C] border-t border-[#242220] flex items-center justify-between">
+                <span>WORKSTATION READY</span>
+                <span className="text-[#C5A059]">GENAI MASTER OS</span>
+              </div>
+            </TiltCard>
+          </div>
         </div>
       </section>
 
-      {/* 4. INTERACTIVE SANDBOX SECTION */}
-      <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <div className="flex items-center gap-2">
-              <Terminal className="w-4 h-4 text-[#06B6D4]" />
-              <h3 className="text-xl font-heading font-extrabold text-white tracking-tight">
-                Interactive AI Engineering Sandbox
+      {/* 2. STATS & PROGRESS OVERVIEW METRICS */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <TiltCard className="p-5 bg-[#FFFFFF] border-2 border-[#111111] rounded-2xl card-editorial-shadow flex flex-col justify-between space-y-2">
+            <span className="text-xs font-mono text-[#77736C] uppercase font-bold">
+              CURRICULUM LEVEL
+            </span>
+            <div className="text-3xl font-editorial font-bold text-[#111111]">
+              Level 04 <span className="text-sm font-sans font-normal text-[#77736C]">/ 19</span>
+            </div>
+            <div className="w-full bg-[#EEE9DF] h-1.5 rounded-full overflow-hidden mt-1">
+              <div className="bg-[#111111] h-full rounded-full" style={{ width: '25%' }} />
+            </div>
+          </TiltCard>
+
+          <TiltCard className="p-5 bg-[#FFFFFF] border-2 border-[#111111] rounded-2xl card-editorial-shadow flex flex-col justify-between space-y-2">
+            <span className="text-xs font-mono text-[#77736C] uppercase font-bold">
+              MASTERED CONCEPTS
+            </span>
+            <div className="text-3xl font-editorial font-bold text-[#111111]">
+              {completedCount} <span className="text-sm font-sans font-normal text-[#77736C]">/ {totalConcepts}</span>
+            </div>
+            <div className="w-full bg-[#EEE9DF] h-1.5 rounded-full overflow-hidden mt-1">
+              <div className="bg-[#B8860B] h-full rounded-full" style={{ width: `${progressPercent}%` }} />
+            </div>
+          </TiltCard>
+
+          <TiltCard className="p-5 bg-[#FFFFFF] border-2 border-[#111111] rounded-2xl card-editorial-shadow flex flex-col justify-between space-y-2">
+            <span className="text-xs font-mono text-[#77736C] uppercase font-bold">
+              SIMULATION LABS
+            </span>
+            <div className="text-3xl font-editorial font-bold text-[#111111]">
+              9 <span className="text-sm font-sans font-normal text-[#77736C]">Interactive</span>
+            </div>
+            <p className="text-[11px] font-mono text-[#77736C]">RAG, Prompt, Vectors, Agents</p>
+          </TiltCard>
+
+          <TiltCard className="p-5 bg-[#FFFFFF] border-2 border-[#111111] rounded-2xl card-editorial-shadow flex flex-col justify-between space-y-2">
+            <span className="text-xs font-mono text-[#77736C] uppercase font-bold">
+              ENGINEERING VELOCITY
+            </span>
+            <div className="text-3xl font-editorial font-bold text-amber-600 flex items-center gap-1.5">
+              <Flame className="w-7 h-7 fill-amber-500" />
+              <span>14 Days</span>
+            </div>
+            <p className="text-[11px] font-mono text-[#77736C]">1,450 XP Accumulated</p>
+          </TiltCard>
+        </div>
+      </section>
+
+      {/* 3. CONTINUE LEARNING CURRENT FOCUSED MODULE */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-[#FAF8F2] border-2 border-[#111111] rounded-2xl p-6 sm:p-8 card-editorial-shadow space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#111111]/15 pb-4">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="px-2 py-0.5 rounded bg-[#111111] text-[#C5A059] text-[10px] font-mono font-bold uppercase">
+                  CURRENT ACTIVE MODULE
+                </span>
+                <span className="text-xs font-mono text-[#77736C]">Level 04 • Transformers</span>
+              </div>
+              <h3 className="text-2xl font-editorial font-bold text-[#111111]">
+                Scaled Dot-Product Attention & Foundation Architectures
               </h3>
             </div>
-            <p className="text-xs text-[#94A3B8] font-sans mt-0.5">
-              Live mathematical visualizers, retrieval simulators, and execution playgrounds.
-            </p>
-          </div>
 
-          {onSelectTab && (
             <button
-              onClick={() => onSelectTab('sandbox')}
-              className="text-xs font-mono text-[#06B6D4] hover:underline flex items-center gap-1 cursor-pointer"
+              onClick={() => {
+                const current = ALL_GENAI_CONCEPTS.find((c) => c.id === userProfile.currentConceptId) || ALL_GENAI_CONCEPTS[2];
+                onSelectConcept(current.id);
+              }}
+              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#111111] hover:bg-[#242220] text-[#F4F0E8] text-xs font-mono font-bold uppercase tracking-wider transition cursor-pointer self-start sm:self-auto"
             >
-              <span>All 9 Simulators</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          )}
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {/* Card 1: Prompt Lab */}
-          <div className="p-5 rounded-2xl bg-[#111827] border border-[#1E293B] hover:border-[#06B6D4]/50 transition-all space-y-3 shadow-lg group flex flex-col justify-between">
-            <div className="space-y-2">
-              <div className="w-8 h-8 rounded-lg bg-[#06B6D4]/10 border border-[#06B6D4]/20 flex items-center justify-center text-[#06B6D4]">
-                <Code2 className="w-4 h-4" />
-              </div>
-              <h4 className="text-base font-heading font-bold text-white group-hover:text-[#06B6D4] transition-colors">
-                Prompt Lab
-              </h4>
-              <p className="text-xs text-[#94A3B8] leading-relaxed">
-                Experiment with system prompts, DSPy optimization, Few-Shot, and Chain-of-Thought.
-              </p>
-            </div>
-            <button
-              onClick={() => onSelectTab && onSelectTab('sandbox')}
-              className="pt-2 text-xs font-mono font-bold text-[#06B6D4] flex items-center gap-1 group-hover:translate-x-1 transition-transform cursor-pointer"
-            >
-              <span>Open Lab →</span>
+              <span>ENTER WORKSTATION</span>
+              <ArrowRight className="w-3.5 h-3.5 text-[#C5A059]" />
             </button>
           </div>
 
-          {/* Card 2: RAG Simulator */}
-          <div className="p-5 rounded-2xl bg-[#111827] border border-[#1E293B] hover:border-[#06B6D4]/50 transition-all space-y-3 shadow-lg group flex flex-col justify-between">
-            <div className="space-y-2">
-              <div className="w-8 h-8 rounded-lg bg-[#2563EB]/10 border border-[#2563EB]/20 flex items-center justify-center text-[#2563EB]">
-                <Layers className="w-4 h-4" />
-              </div>
-              <h4 className="text-base font-heading font-bold text-white group-hover:text-[#06B6D4] transition-colors">
-                RAG Simulator
-              </h4>
-              <p className="text-xs text-[#94A3B8] leading-relaxed">
-                Test chunking strategies, hybrid BM25 + dense retrieval, and reranking pipelines.
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="p-4 bg-[#FFFFFF] border border-[#111111]/20 rounded-xl space-y-2">
+              <span className="text-[11px] font-mono text-[#77736C] uppercase font-bold">1. Mathematical Foundation</span>
+              <p className="text-xs text-[#242220] font-mono leading-relaxed">
+                {"Attention(Q,K,V) = Softmax((QK^T) / sqrt(d_k)) * V"}
               </p>
             </div>
-            <button
-              onClick={() => onSelectTab && onSelectTab('sandbox')}
-              className="pt-2 text-xs font-mono font-bold text-[#06B6D4] flex items-center gap-1 group-hover:translate-x-1 transition-transform cursor-pointer"
-            >
-              <span>Launch Simulator →</span>
-            </button>
-          </div>
 
-          {/* Card 3: Embedding Explorer */}
-          <div className="p-5 rounded-2xl bg-[#111827] border border-[#1E293B] hover:border-[#06B6D4]/50 transition-all space-y-3 shadow-lg group flex flex-col justify-between">
-            <div className="space-y-2">
-              <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
-                <Brain className="w-4 h-4" />
-              </div>
-              <h4 className="text-base font-heading font-bold text-white group-hover:text-[#06B6D4] transition-colors">
-                Embedding Explorer
-              </h4>
-              <p className="text-xs text-[#94A3B8] leading-relaxed">
-                Visualize high-dimensional semantic spaces, cosine similarity, and vector geometry.
+            <div className="p-4 bg-[#FFFFFF] border border-[#111111]/20 rounded-xl space-y-2">
+              <span className="text-[11px] font-mono text-[#77736C] uppercase font-bold">2. Systems Engineering</span>
+              <p className="text-xs text-[#242220] font-sans leading-relaxed">
+                PagedAttention KV-cache management, continuous batching, and FlashAttention-3 GPU tensor cores.
               </p>
             </div>
-            <button
-              onClick={() => onSelectTab && onSelectTab('sandbox')}
-              className="pt-2 text-xs font-mono font-bold text-[#06B6D4] flex items-center gap-1 group-hover:translate-x-1 transition-transform cursor-pointer"
-            >
-              <span>Explore →</span>
-            </button>
-          </div>
 
-          {/* Card 4: Agent Playground */}
-          <div className="p-5 rounded-2xl bg-[#111827] border border-[#1E293B] hover:border-[#06B6D4]/50 transition-all space-y-3 shadow-lg group flex flex-col justify-between">
-            <div className="space-y-2">
-              <div className="w-8 h-8 rounded-lg bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400">
-                <Cpu className="w-4 h-4" />
-              </div>
-              <h4 className="text-base font-heading font-bold text-white group-hover:text-[#06B6D4] transition-colors">
-                Agent Playground
-              </h4>
-              <p className="text-xs text-[#94A3B8] leading-relaxed">
-                Build autonomous ReAct workflows, tool invocation loops, and memory caches.
+            <div className="p-4 bg-[#FFFFFF] border border-[#111111]/20 rounded-xl space-y-2">
+              <span className="text-[11px] font-mono text-[#77736C] uppercase font-bold">3. ArXiv Landmark Paper</span>
+              <p className="text-xs text-[#242220] font-sans leading-relaxed">
+                <em>Attention Is All You Need</em> (Vaswani et al., 2017) — full architecture deconstruction.
               </p>
             </div>
-            <button
-              onClick={() => onSelectTab && onSelectTab('sandbox')}
-              className="pt-2 text-xs font-mono font-bold text-[#06B6D4] flex items-center gap-1 group-hover:translate-x-1 transition-transform cursor-pointer"
-            >
-              <span>Launch →</span>
-            </button>
           </div>
         </div>
       </section>
 
-      {/* 5. CURRICULUM TIMELINE & SKILL MAP (2-Column Grid) */}
-      <section id="curriculum-timeline-section" className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* Left: Structured Curriculum Timeline */}
-        <div className="lg:col-span-7 space-y-4">
-          <div className="flex items-center justify-between border-b border-[#1E293B] pb-3">
-            <div>
-              <h3 className="text-xl font-heading font-bold text-white">Curriculum Timeline</h3>
-              <p className="text-xs text-[#94A3B8]">19-Level structured progression from foundations to frontier research</p>
+      {/* 4. DAILY ENGINEERING MISSION */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-[#FFFFFF] border-2 border-[#111111] rounded-2xl p-6 sm:p-8 card-editorial-shadow space-y-6 relative overflow-hidden">
+          {/* Floating XP Reward Floater */}
+          {floatingXp && (
+            <div className="absolute top-6 right-6 px-3 py-1.5 bg-[#111111] text-[#C5A059] border border-[#C5A059] rounded-xl font-mono text-xs font-bold animate-float-xp shadow-lg">
+              +{floatingXp} XP EARNED
             </div>
-            <span className="text-xs font-mono text-[#06B6D4] font-bold">19 Levels</span>
+          )}
+
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#111111]/15 pb-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <Target className="w-4 h-4 text-[#B8860B]" />
+                <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#77736C]">
+                  DAILY ENGINEERING MISSION
+                </span>
+              </div>
+              <h3 className="text-xl sm:text-2xl font-editorial font-bold text-[#111111] mt-1">
+                Build a Production Hybrid RAG Pipeline
+              </h3>
+            </div>
+
+            <div className="text-xs font-mono text-[#111111] bg-[#FAF8F2] px-3 py-1.5 border border-[#111111]/20 rounded-lg">
+              Progress: <strong>{missionTasks.filter((t) => t.done).length} / {missionTasks.length}</strong> Completed
+            </div>
           </div>
 
-          {/* Timeline Nodes */}
           <div className="space-y-2.5">
-            {[
-              { num: '01', title: 'AI & Machine Learning Foundations', status: 'completed', badge: '✓ Completed' },
-              { num: '02', title: 'Neural Networks & Optimization', status: 'completed', badge: '✓ Completed' },
-              { num: '03', title: 'Transformers & Scaled Attention', status: 'completed', badge: '✓ Completed' },
-              { num: '04', title: 'Generative AI & LLM Fundamentals', status: 'current', badge: '→ Current' },
-              { num: '05', title: 'Prompt Engineering & In-Context Learning', status: 'upcoming', badge: '○ Upcoming' },
-              { num: '06', title: 'RAG Systems & Vector Databases', status: 'locked', badge: '○ Locked' }
-            ].map((node) => (
+            {missionTasks.map((task) => (
               <div
-                key={node.num}
-                onClick={() => {
-                  const targetConcept = ALL_GENAI_CONCEPTS.find(c => c.levelNumber === parseInt(node.num, 10));
-                  if (targetConcept) onSelectConcept(targetConcept.id);
-                }}
-                className={`p-4 rounded-2xl border transition-all flex items-center justify-between cursor-pointer ${
-                  node.status === 'current'
-                    ? 'bg-[#111827] border-[#06B6D4] shadow-lg shadow-[#06B6D4]/10'
-                    : node.status === 'completed'
-                    ? 'bg-[#0B1220] border-emerald-500/30 hover:border-emerald-500/60'
-                    : 'bg-[#0B1220]/60 border-[#1E293B] opacity-75 hover:opacity-100 hover:border-[#334155]'
+                key={task.id}
+                onClick={() => toggleTask(task.id)}
+                className={`p-3.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between ${
+                  task.done
+                    ? 'bg-[#FAF8F2] border-[#111111]/40 text-[#4A4742]'
+                    : 'bg-[#FFFFFF] border-[#111111]/20 text-[#111111] hover:border-[#111111]'
                 }`}
               >
-                <div className="flex items-center gap-3.5">
+                <div className="flex items-center gap-3">
                   <div
-                    className={`w-8 h-8 rounded-xl font-mono font-bold text-xs flex items-center justify-center ${
-                      node.status === 'current'
-                        ? 'bg-[#06B6D4] text-[#0B1220]'
-                        : node.status === 'completed'
-                        ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                        : 'bg-[#1E293B] text-[#64748B]'
+                    className={`w-5 h-5 rounded-md border flex items-center justify-center transition ${
+                      task.done
+                        ? 'bg-[#111111] border-[#111111] text-[#F4F0E8]'
+                        : 'border-[#111111]/40 bg-white'
                     }`}
                   >
-                    {node.num}
+                    {task.done && <Check className="w-3.5 h-3.5 text-[#C5A059]" />}
                   </div>
-                  <div>
-                    <h4 className="text-sm font-heading font-bold text-white">
-                      {node.title}
-                    </h4>
-                    <span className="text-[11px] text-[#94A3B8] font-mono">
-                      {node.status === 'current' ? 'Active Focus Unit' : 'Core Engineering Track'}
-                    </span>
-                  </div>
+                  <span className={`text-xs sm:text-sm font-sans ${task.done ? 'line-through text-[#77736C]' : 'font-medium'}`}>
+                    {task.text}
+                  </span>
                 </div>
 
-                <span
-                  className={`text-xs font-mono font-bold px-2.5 py-1 rounded-lg ${
-                    node.status === 'current'
-                      ? 'bg-[#06B6D4]/10 text-[#06B6D4] border border-[#06B6D4]/30'
-                      : node.status === 'completed'
-                      ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
-                      : 'bg-[#1E293B] text-[#64748B]'
-                  }`}
-                >
-                  {node.badge}
+                <span className="text-[11px] font-mono text-[#77736C]">
+                  {task.done ? '✓ Completed' : '+100 XP'}
                 </span>
               </div>
             ))}
           </div>
         </div>
+      </section>
 
-        {/* Right: AI Engineering Skill Map */}
-        <div className="lg:col-span-5 space-y-4">
-          <div className="flex items-center justify-between border-b border-[#1E293B] pb-3">
-            <div>
-              <h3 className="text-xl font-heading font-bold text-white">AI Engineering Skill Map</h3>
-              <p className="text-xs text-[#94A3B8]">Domain mastery benchmarks</p>
+      {/* 5. INTERACTIVE AI PIPELINE: FROM PROMPT TO PRODUCTION */}
+      <AiPipelineFlow />
+
+      {/* 6. BLACK / DARK FEATURE SECTION: AI ENGINEERING LAB & LIVE SANDBOX */}
+      <section className="bg-[#111111] text-[#F4F0E8] py-16 border-y-2 border-[#111111]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#242220] pb-6">
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-[#242220] text-[#C5A059] text-[11px] font-mono font-bold uppercase tracking-widest">
+                <Terminal className="w-3.5 h-3.5" />
+                <span>AI Engineering Laboratory</span>
+              </div>
+              <h2 className="text-2xl sm:text-4xl font-editorial font-bold text-[#F4F0E8]">
+                INTERACTIVE INFERENCE SANDBOX
+              </h2>
+              <p className="text-sm text-[#77736C] max-w-xl font-sans">
+                Real-time GPU simulator with continuous token batching, KV-cache bandwidth estimation, and temperature scaling.
+              </p>
             </div>
-            <span className="text-xs font-mono text-[#D4A72C] font-bold">10 Domains</span>
+
+            <div className="flex items-center gap-2">
+              {onSelectTab && (
+                <button
+                  onClick={() => onSelectTab('sandbox')}
+                  className="px-4 py-2.5 rounded-xl bg-[#C5A059] hover:bg-[#B8860B] text-[#111111] font-mono font-bold text-xs uppercase tracking-wider transition cursor-pointer"
+                >
+                  OPEN ALL 9 LABS →
+                </button>
+              )}
+            </div>
           </div>
 
-          <div className="p-5 rounded-3xl bg-[#111827] border border-[#1E293B] space-y-3.5 shadow-xl">
-            {skillMapData.map((skill) => (
-              <div key={skill.name} className="space-y-1">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-white">{skill.name}</span>
-                  <span className="font-mono text-[#06B6D4] font-bold">{skill.percent}%</span>
-                </div>
-                <div className="w-full bg-[#0B1220] h-2 rounded-full overflow-hidden border border-[#1E293B]">
-                  <div
-                    className="h-full bg-gradient-to-r from-[#06B6D4] to-[#2563EB] rounded-full transition-all duration-500"
-                    style={{ width: `${skill.percent}%` }}
-                  />
-                </div>
+          {/* Sandbox Visualizer Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            {/* Controls Box */}
+            <div className="lg:col-span-5 bg-[#181818] border border-[#2A2A2A] rounded-2xl p-6 space-y-5 font-mono text-xs">
+              <div className="space-y-2">
+                <label className="text-[#C5A059] font-bold block uppercase text-[11px]">
+                  Prompt Input & Hyperparameters
+                </label>
+                <textarea
+                  rows={3}
+                  value={sandboxPrompt}
+                  onChange={(e) => setSandboxPrompt(e.target.value)}
+                  className="w-full bg-[#111111] border border-[#2A2A2A] rounded-xl p-3 text-xs text-[#F4F0E8] focus:outline-none focus:border-[#C5A059]"
+                />
               </div>
-            ))}
+
+              <div className="space-y-2">
+                <div className="flex justify-between text-[11px] text-[#77736C]">
+                  <span>Temperature</span>
+                  <span className="text-[#F4F0E8] font-bold">{sandboxTemperature}</span>
+                </div>
+                <input
+                  type="range"
+                  min="0.0"
+                  max="1.0"
+                  step="0.05"
+                  value={sandboxTemperature}
+                  onChange={(e) => setSandboxTemperature(parseFloat(e.target.value))}
+                  className="w-full accent-[#C5A059] cursor-pointer"
+                />
+              </div>
+
+              <button
+                onClick={handleRunInference}
+                disabled={isInferencing}
+                className="w-full py-3 bg-[#C5A059] hover:bg-[#B8860B] disabled:opacity-50 text-[#111111] font-bold rounded-xl flex items-center justify-center gap-2 uppercase tracking-wider transition cursor-pointer"
+              >
+                {isInferencing ? (
+                  <span>Synthesizing Tokens...</span>
+                ) : (
+                  <>
+                    <Zap className="w-4 h-4" />
+                    <span>Run Inference Kernel</span>
+                  </>
+                )}
+              </button>
+            </div>
+
+            {/* Terminal Live Output Box */}
+            <div className="lg:col-span-7 bg-[#181818] border border-[#2A2A2A] rounded-2xl p-6 flex flex-col justify-between font-mono text-xs space-y-4">
+              <div className="flex items-center justify-between border-b border-[#2A2A2A] pb-3 text-[#77736C]">
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-red-500/80" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-amber-500/80" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
+                  <span className="text-[11px] ml-2 text-[#F4F0E8]">vllm-engine.terminal</span>
+                </div>
+                <span className="text-[#C5A059]">FP8 TENSOR CORES</span>
+              </div>
+
+              <pre className="text-xs sm:text-sm text-[#F4F0E8] whitespace-pre-wrap leading-relaxed flex-1 overflow-x-auto">
+                {sandboxOutput}
+              </pre>
+
+              <div className="text-[10px] text-[#77736C] border-t border-[#2A2A2A] pt-2 flex justify-between">
+                <span>GPU Cluster: 8x NVIDIA H100 SXM5</span>
+                <span>Latency P99: 14.2ms</span>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 6. ACHIEVEMENTS & RECENT ACTIVITY (2-Column Grid) */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* Achievements */}
-        <div className="lg:col-span-7 space-y-4">
-          <div className="flex items-center justify-between border-b border-[#1E293B] pb-3">
-            <h3 className="text-xl font-heading font-bold text-white flex items-center gap-2">
-              <Award className="w-5 h-5 text-[#D4A72C]" />
-              <span>Engineering Achievements</span>
-            </h3>
-            <span className="text-xs font-mono text-[#D4A72C]">6 Unlocked</span>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            {achievements.map((ach) => (
-              <div
-                key={ach.id}
-                className="p-3.5 rounded-2xl bg-[#111827] border border-[#1E293B] hover:border-[#D4A72C]/40 transition-all space-y-1.5 text-center shadow-md"
-              >
-                <div className="text-2xl">{ach.icon}</div>
-                <h5 className="text-xs font-bold text-white truncate">{ach.title}</h5>
-                <p className="text-[10px] text-[#94A3B8] line-clamp-1">{ach.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Recent Activity */}
-        <div className="lg:col-span-5 space-y-4">
-          <div className="flex items-center justify-between border-b border-[#1E293B] pb-3">
-            <h3 className="text-xl font-heading font-bold text-white flex items-center gap-2">
-              <Clock className="w-4 h-4 text-[#06B6D4]" />
-              <span>Recent Activity</span>
-            </h3>
-            <span className="text-xs font-mono text-[#64748B]">Audit Log</span>
-          </div>
-
-          <div className="p-4 rounded-3xl bg-[#111827] border border-[#1E293B] space-y-3 shadow-xl">
-            {recentActivity.map((act, i) => (
-              <div
-                key={i}
-                className="p-3 rounded-xl bg-[#0B1220] border border-[#1E293B] flex items-center justify-between text-xs"
-              >
-                <div className="space-y-0.5">
-                  <span className="text-[10px] font-mono text-[#64748B] block">{act.date}</span>
-                  <p className="font-semibold text-white">{act.title}</p>
-                </div>
-                <span className="px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-mono font-bold text-[11px]">
-                  {act.xp}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 7. FULL 19-LEVEL ROADMAP EXPLORER (Search & Filter) */}
-      <section className="space-y-6 pt-4 border-t border-[#1E293B]">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h3 className="text-2xl font-heading font-extrabold text-white tracking-tight">
-              19-Level Curriculum Explorer
-            </h3>
-            <p className="text-xs text-[#94A3B8] font-sans">
-              Dive deep into all 80+ Generative AI concepts from token math to autonomous agent swarms.
+      {/* 7. 19-LEVEL CURRICULUM EXPLORER & TIMELINE */}
+      <section id="curriculum-timeline-section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#111111]/15 pb-6">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-[#111111] text-[#F4F0E8] text-[11px] font-mono font-bold uppercase tracking-widest">
+              <BookOpen className="w-3.5 h-3.5 text-[#C5A059]" />
+              <span>Full 19-Level Syllabus</span>
+            </div>
+            <h2 className="text-2xl sm:text-4xl font-editorial font-bold text-[#111111]">
+              CURRICULUM TIMELINE & LESSON MATRIX
+            </h2>
+            <p className="text-sm text-[#4A4742] max-w-2xl font-sans">
+              From mathematical token foundations to autonomous multi-agent swarms and frontier multimodal research.
             </p>
           </div>
 
-          {/* View Mode Toggle */}
-          <div className="flex bg-[#111827] border border-[#1E293B] rounded-xl p-1 text-xs font-mono self-start sm:self-auto">
-            <button
-              onClick={() => setViewMode('track')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition cursor-pointer ${
-                viewMode === 'track'
-                  ? 'bg-[#06B6D4] text-[#0B1220] font-bold shadow-xs'
-                  : 'text-[#94A3B8] hover:text-white'
-              }`}
-            >
-              <GitCommit className="w-3.5 h-3.5" />
-              <span>Node Track</span>
-            </button>
-            <button
-              onClick={() => setViewMode('grid')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition cursor-pointer ${
-                viewMode === 'grid'
-                  ? 'bg-[#06B6D4] text-[#0B1220] font-bold shadow-xs'
-                  : 'text-[#94A3B8] hover:text-white'
-              }`}
-            >
-              <Grid className="w-3.5 h-3.5" />
-              <span>Grid View</span>
-            </button>
+          <div className="flex items-center gap-2">
+            <div className="flex bg-[#FFFFFF] border border-[#111111]/20 rounded-xl p-1 shadow-sm">
+              <button
+                onClick={() => setViewMode('timeline')}
+                className={`px-3 py-1 rounded-lg text-xs font-mono font-bold transition cursor-pointer ${
+                  viewMode === 'timeline' ? 'bg-[#111111] text-[#F4F0E8]' : 'text-[#77736C]'
+                }`}
+              >
+                Timeline
+              </button>
+              <button
+                onClick={() => setViewMode('grid')}
+                className={`px-3 py-1 rounded-lg text-xs font-mono font-bold transition cursor-pointer ${
+                  viewMode === 'grid' ? 'bg-[#111111] text-[#F4F0E8]' : 'text-[#77736C]'
+                }`}
+              >
+                Grid
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* Filter and Search Bar */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4 bg-[#111827] p-3.5 rounded-2xl border border-[#1E293B]">
-          <div className="relative w-full md:w-96">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#64748B]" />
-            <input
-              type="text"
-              placeholder="Search concepts, RAG, LoRA, Attention, arXiv..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-[#0B1220] border border-[#1E293B] rounded-xl pl-9 pr-4 py-2 text-xs font-mono text-[#F8FAFC] placeholder-[#64748B] focus:border-[#06B6D4] outline-none"
-            />
-          </div>
-
-          <div className="text-xs font-mono text-[#94A3B8]">
-            Showing <strong className="text-white">{filteredLevels.length}</strong> of 19 Levels
-          </div>
-        </div>
-
-        {/* Horizontal Category Filter Pills */}
-        <div className="overflow-x-auto pb-2 flex gap-1.5 scrollbar-none">
+        {/* Filter Categories Chips Bar */}
+        <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
           {categories.map((cat) => (
             <button
               key={cat}
               onClick={() => setSelectedCategory(cat)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-mono whitespace-nowrap transition border cursor-pointer ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-mono whitespace-nowrap transition cursor-pointer border ${
                 selectedCategory === cat
-                  ? 'bg-[#06B6D4]/10 border-[#06B6D4] text-[#06B6D4] font-bold shadow-sm'
-                  : 'bg-[#111827] border-[#1E293B] text-[#94A3B8] hover:text-white hover:border-[#334155]'
+                  ? 'bg-[#111111] text-[#F4F0E8] border-[#111111] font-bold shadow-sm'
+                  : 'bg-[#FFFFFF] text-[#4A4742] border-[#111111]/15 hover:border-[#111111]'
               }`}
             >
               {cat}
@@ -765,97 +582,138 @@ export const GenAiRoadmapView: React.FC<GenAiRoadmapViewProps> = ({
           ))}
         </div>
 
-        {/* Levels Grid / Track List */}
-        <div className={viewMode === 'grid' ? 'grid grid-cols-1 md:grid-cols-2 gap-5' : 'space-y-4'}>
-          {filteredLevels.map((level) => {
-            const levelConcepts = level.concepts;
-            const completedInLevel = levelConcepts.filter((c) =>
-              userProfile.completedConceptIds.includes(c.id)
-            ).length;
-            const isAllCompleted = completedInLevel === levelConcepts.length && levelConcepts.length > 0;
+        {/* Timeline / Grid Level Cards */}
+        <div className={viewMode === 'grid' ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6' : 'space-y-4'}>
+          {filteredLevels.map((lvl) => {
+            const isUnlocked = lvl.levelNumber <= (userProfile.level || 4) + 1;
+            const isCurrent = lvl.levelNumber === (userProfile.level || 4);
+            const levelConcepts = ALL_GENAI_CONCEPTS.filter((c) => c.levelNumber === lvl.levelNumber);
 
             return (
-              <div
-                key={level.id}
-                className="rounded-3xl bg-[#111827] border border-[#1E293B] hover:border-[#06B6D4]/40 transition-all p-6 space-y-4 shadow-xl"
+              <TiltCard
+                key={lvl.id}
+                className={`p-6 bg-[#FFFFFF] border-2 rounded-2xl transition-all ${
+                  isCurrent
+                    ? 'border-[#111111] card-editorial-shadow ring-2 ring-[#B8860B]/40'
+                    : isUnlocked
+                    ? 'border-[#111111]/30 hover:border-[#111111]'
+                    : 'border-[#111111]/15 opacity-70'
+                }`}
+                cursorText={isUnlocked ? 'EXPLORE' : 'LOCKED'}
               >
-                {/* Header */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-[#1E293B] gap-2">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-[#0B1220] border border-[#1E293B] flex items-center justify-center font-mono font-bold text-sm text-[#06B6D4]">
-                      {level.levelNumber < 10 ? `0${level.levelNumber}` : level.levelNumber}
-                    </div>
-                    <div>
-                      <span className="text-[11px] font-mono text-[#06B6D4] font-bold block uppercase">
-                        Level {level.levelNumber} • {level.category}
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between border-b border-[#111111]/10 pb-3">
+                    <div className="flex items-center gap-2">
+                      <span className="px-2 py-0.5 bg-[#111111] text-[#C5A059] font-mono text-[10px] font-bold rounded">
+                        LEVEL {String(lvl.levelNumber).padStart(2, '0')}
                       </span>
-                      <h4 className="text-base sm:text-lg font-heading font-bold text-white">
-                        {level.title.split(' — ')[1] || level.title}
-                      </h4>
+                      <span className="text-xs font-mono text-[#77736C] uppercase font-bold">
+                        {lvl.category}
+                      </span>
+                    </div>
+
+                    <div className="text-xs font-mono text-[#77736C]">
+                      {isUnlocked ? (
+                        isCurrent ? (
+                          <span className="text-[#B8860B] font-bold flex items-center gap-1">
+                            <span className="w-2 h-2 rounded-full bg-[#B8860B] animate-ping" />
+                            ACTIVE LEVEL
+                          </span>
+                        ) : (
+                          '✓ UNLOCKED'
+                        )
+                      ) : (
+                        '🔒 LOCKED'
+                      )}
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 text-xs font-mono text-[#94A3B8]">
-                    <span className="px-2.5 py-1 rounded-lg bg-[#0B1220] border border-[#1E293B]">
-                      {completedInLevel} / {levelConcepts.length} Completed
+                  <div>
+                    <h3 className="text-lg font-editorial font-bold text-[#111111]">
+                      {lvl.title}
+                    </h3>
+                    <p className="text-xs text-[#4A4742] font-sans mt-1 leading-relaxed">
+                      {lvl.tagline}
+                    </p>
+                  </div>
+
+                  {/* Concept Direct Launchers */}
+                  <div className="pt-2 border-t border-[#111111]/10 space-y-2">
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#77736C] font-bold block">
+                      Curriculum Modules ({levelConcepts.length}):
                     </span>
-                    {isAllCompleted && (
-                      <span className="px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-bold">
-                        ✓ Done
-                      </span>
-                    )}
+                    <div className="flex flex-wrap gap-1.5">
+                      {levelConcepts.map((c) => {
+                        const isDone = userProfile.completedConceptIds?.includes(c.id);
+                        return (
+                          <button
+                            key={c.id}
+                            onClick={() => onSelectConcept(c.id)}
+                            className={`px-2.5 py-1 rounded-lg text-xs font-mono transition flex items-center gap-1.5 cursor-pointer border ${
+                              isDone
+                                ? 'bg-[#FAF8F2] text-[#4A4742] border-[#111111]/30 font-bold'
+                                : 'bg-[#FFFFFF] text-[#111111] border-[#111111]/20 hover:border-[#111111]'
+                            }`}
+                          >
+                            <span>{isDone ? '✓' : '○'}</span>
+                            <span>{c.name}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
-
-                <p className="text-xs text-[#94A3B8] font-sans leading-relaxed">
-                  {level.tagline}
-                </p>
-
-                {/* Concept Cards inside this level */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-2">
-                  {levelConcepts.map((concept) => {
-                    const isDone = userProfile.completedConceptIds.includes(concept.id);
-
-                    return (
-                      <button
-                        key={concept.id}
-                        onClick={() => onSelectConcept(concept.id)}
-                        className={`p-3.5 rounded-2xl border text-left transition-all group flex flex-col justify-between gap-2 cursor-pointer ${
-                          isDone
-                            ? 'bg-[#0B1220] border-emerald-500/30 hover:border-emerald-500/60'
-                            : 'bg-[#0B1220] border-[#1E293B] hover:border-[#06B6D4]/50'
-                        }`}
-                      >
-                        <div className="space-y-1">
-                          <div className="flex items-center justify-between">
-                            <span className="text-[10px] font-mono uppercase tracking-wider text-[#64748B] group-hover:text-[#06B6D4]">
-                              {concept.estimatedTimeMinutes} min
-                            </span>
-                            {isDone ? (
-                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                            ) : (
-                              <ArrowRight className="w-3.5 h-3.5 text-[#64748B] group-hover:text-[#06B6D4] group-hover:translate-x-0.5 transition-transform" />
-                            )}
-                          </div>
-                          <h5 className="text-xs font-heading font-bold text-white group-hover:text-[#06B6D4] transition-colors line-clamp-1">
-                            {concept.name}
-                          </h5>
-                          <p className="text-[11px] text-[#94A3B8] line-clamp-2 leading-relaxed">
-                            {concept.tagline}
-                          </p>
-                        </div>
-
-                        <div className="pt-2 border-t border-[#1E293B] flex items-center justify-between text-[10px] font-mono text-[#64748B]">
-                          <span>{concept.category}</span>
-                          <span className="text-[#06B6D4] font-bold">+50 XP</span>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+              </TiltCard>
             );
           })}
+        </div>
+      </section>
+
+      {/* 8. CERTIFICATIONS & ACHIEVEMENTS */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-[#FAF8F2] border-2 border-[#111111] rounded-2xl p-6 sm:p-8 card-editorial-shadow space-y-6">
+          <div className="flex items-center justify-between border-b border-[#111111]/15 pb-4">
+            <div>
+              <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[#77736C]">
+                <Award className="w-4 h-4 text-[#B8860B]" />
+                <span>Verified Engineering Credentials</span>
+              </div>
+              <h3 className="text-xl sm:text-2xl font-editorial font-bold text-[#111111] mt-1">
+                Certificates & Industry Credentials
+              </h3>
+            </div>
+
+            {onSelectTab && (
+              <button
+                onClick={() => onSelectTab('certificate')}
+                className="px-4 py-2 bg-[#111111] text-[#F4F0E8] hover:bg-[#242220] rounded-xl text-xs font-mono font-bold uppercase transition cursor-pointer"
+              >
+                VIEW CERTIFICATES →
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            {[
+              { title: 'ATTENTION ENGINEER', badge: '⚡ Softmax & KV' },
+              { title: 'HYBRID RAG SPECIALIST', badge: '🔍 RRF & Vectors' },
+              { title: 'AGENT ARCHITECT', badge: '🤖 ReAct Swarms' },
+              { title: 'PEFT & LORA TUNER', badge: '📐 Low-Rank Adapters' },
+              { title: 'EVALUATION & MLOPS', badge: '⚖️ LLM-as-a-Judge' },
+              { title: 'FRONTIER RESEARCHER', badge: '🔬 ArXiv Landmarks' }
+            ].map((cert, idx) => (
+              <div
+                key={idx}
+                className="p-4 bg-[#FFFFFF] border border-[#111111]/25 hover:border-[#111111] rounded-xl card-editorial-hover text-center space-y-2 cursor-pointer"
+              >
+                <div className="w-8 h-8 rounded-full bg-[#111111] text-[#C5A059] flex items-center justify-center mx-auto text-xs font-bold font-mono">
+                  GM
+                </div>
+                <div className="text-xs font-editorial font-bold text-[#111111]">{cert.title}</div>
+                <div className="text-[10px] font-mono text-[#77736C]">{cert.badge}</div>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
     </div>

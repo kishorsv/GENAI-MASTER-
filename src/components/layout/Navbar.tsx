@@ -50,9 +50,31 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [unreadNotifications, setUnreadNotifications] = useState(2);
+  const [displayXp, setDisplayXp] = useState(userProfile.xp);
+  const [showXpGlow, setShowXpGlow] = useState(false);
 
   const profileRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
+
+  // Smooth XP count up effect
+  useEffect(() => {
+    if (userProfile.xp !== displayXp) {
+      setShowXpGlow(true);
+      const diff = userProfile.xp - displayXp;
+      const step = Math.sign(diff) * Math.max(1, Math.abs(Math.floor(diff / 8)));
+      const interval = setInterval(() => {
+        setDisplayXp((prev) => {
+          if (Math.abs(userProfile.xp - prev) <= Math.abs(step)) {
+            clearInterval(interval);
+            setTimeout(() => setShowXpGlow(false), 1200);
+            return userProfile.xp;
+          }
+          return prev + step;
+        });
+      }, 30);
+      return () => clearInterval(interval);
+    }
+  }, [userProfile.xp]);
 
   // Close menus on outside click
   useEffect(() => {
@@ -73,387 +95,318 @@ export const Navbar: React.FC<NavbarProps> = ({
       id: 'curriculum',
       label: 'CURRICULUM',
       sublabel: '19 Levels',
-      icon: BookOpen,
-      badge: '19 Levels'
+      icon: BookOpen
     },
     {
       id: 'adaptive',
       label: 'ADAPTIVE PATH',
       sublabel: 'Career Engines',
-      icon: Compass,
-      badge: 'Career'
+      icon: Compass
     },
     {
       id: 'sandbox',
       label: 'SANDBOX',
       sublabel: '9 Simulators',
-      icon: Terminal,
-      badge: '9 Simulators'
+      icon: Terminal
     },
     {
       id: 'research',
       label: 'RESEARCH',
-      sublabel: 'Papers & Knowledge',
-      icon: FileText,
-      badge: 'arXiv'
+      sublabel: 'Papers & arXiv',
+      icon: FileText
     },
     {
       id: 'projects',
       label: 'PROJECTS',
       sublabel: 'Build & Deploy',
-      icon: FolderGit2,
-      badge: 'Build'
+      icon: FolderGit2
     },
     {
       id: 'interview',
       label: 'PROGRESS',
       sublabel: 'Analytics & Evals',
-      icon: BarChart3,
-      badge: 'Evals'
+      icon: BarChart3
     },
     {
       id: 'certificate',
       label: 'COMMUNITY',
       sublabel: 'Credentials & Forum',
-      icon: Users,
-      badge: 'Diplomas'
+      icon: Users
     }
   ];
 
   const notifications = [
     {
       id: 1,
-      title: '🔥 14-Day Streak Reached!',
+      title: '🔥 14-Day Streak Milestone Reached',
       desc: '+120 XP awarded for continuous AI Engineering study.',
       time: '10m ago',
       unread: true
     },
     {
       id: 2,
-      title: '🔬 New ArXiv Paper Deconstruction',
-      desc: 'DeepSeek-R1 Architecture breakdown added to Level 08.',
+      title: '🔬 New arXiv Landmark Paper Breakdown',
+      desc: 'DeepSeek-R1 Multi-Head Latent Attention analysis available.',
       time: '2h ago',
       unread: true
     },
     {
       id: 3,
-      title: '⚡ Level 4 Milestone Unlocked',
-      desc: 'Retrieval-Augmented Generation track is now accessible.',
+      title: '⚡ Level 04 Track Unlocked',
+      desc: 'Retrieval-Augmented Generation & Vector Indexing available.',
       time: '1d ago',
       unread: false
     }
   ];
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-[#0B1220] border-b border-[#1E293B] shadow-lg text-[#F8FAFC]">
-      {/* 1. TOP MINIMAL INFORMATION BAR */}
-      <div className="w-full bg-[#070B14] border-b border-[#1E293B]/80 px-4 sm:px-6 lg:px-8 py-1.5 text-xs font-mono">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
-          {/* Left: Brand Identity */}
-          <div className="flex items-center gap-2 text-[#94A3B8] tracking-wider text-[11px]">
-            <span className="font-bold text-[#F8FAFC] tracking-widest uppercase">GENAI MASTER</span>
-            <span className="hidden sm:inline text-[#334155]">•</span>
-            <span className="hidden sm:inline text-[#64748B] text-[11px] font-sans">
-              AI Engineering Learning Platform
+    <header className="sticky top-0 z-40 w-full bg-[#FAF8F2] border-b border-[#111111]/20 shadow-sm text-[#111111]">
+      {/* 1. TOP LIVE STATUS BAR */}
+      <div className="w-full bg-[#111111] text-[#F4F0E8] px-4 sm:px-6 lg:px-8 py-1.5 text-xs font-mono border-b border-[#242220]">
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <span className="flex items-center gap-1.5 text-[#C5A059] font-bold">
+              <span className="w-2 h-2 rounded-full bg-[#C5A059] animate-pulse" />
+              <span>GENAI MASTER</span>
+            </span>
+            <span className="hidden sm:inline text-[#77736C]">|</span>
+            <span className="hidden sm:inline text-[#E5DED1]">
+              The Interactive Generative AI Engineering Curriculum
             </span>
           </div>
 
-          {/* Right: Status Pills */}
-          <div className="flex items-center gap-2 sm:gap-3 text-xs">
-            {/* Streak Pill */}
-            <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#D4A72C]/10 border border-[#D4A72C]/30 text-[#D4A72C] font-semibold text-[11px]">
-              <Flame className="w-3.5 h-3.5 fill-[#D4A72C]" />
-              <span>{userProfile.streakDays} Day Streak</span>
+          <div className="flex items-center gap-3 sm:gap-6 text-[11px]">
+            {/* Streak */}
+            <div className="flex items-center gap-1.5 text-amber-300 font-bold">
+              <Flame className="w-3.5 h-3.5 fill-amber-300" />
+              <span>{userProfile.streakDays || 14} DAY STREAK</span>
             </div>
 
-            {/* Level & XP Pill */}
-            <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#06B6D4]/10 border border-[#06B6D4]/30 text-[#06B6D4] font-semibold text-[11px]">
-              <Zap className="w-3 h-3 fill-[#06B6D4]" />
-              <span>Level {userProfile.level}</span>
-              <span className="hidden md:inline text-[#64748B]">|</span>
-              <span className="hidden md:inline text-[#F8FAFC]">
-                {userProfile.xp.toLocaleString()} XP
-              </span>
+            {/* Level */}
+            <div className="flex items-center gap-1.5 text-[#C5A059] font-bold">
+              <Zap className="w-3.5 h-3.5" />
+              <span>LEVEL {String(userProfile.level || 4).padStart(2, '0')}</span>
+            </div>
+
+            {/* XP with count up & glow */}
+            <div
+              className={`flex items-center gap-1.5 font-bold transition-all ${
+                showXpGlow ? 'text-[#C5A059] scale-105' : 'text-[#F4F0E8]'
+              }`}
+            >
+              <span>{displayXp.toLocaleString()} XP</span>
             </div>
           </div>
         </div>
       </div>
 
-      {/* 2. MAIN HEADER (Logo, Search, Actions, Profile) */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
-        {/* Left Side: Modern Logo */}
-        <button
-          onClick={() => onSelectTab('curriculum')}
-          className="flex items-center gap-3 text-left group cursor-pointer shrink-0 focus:outline-none"
-        >
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#06B6D4] to-[#2563EB] text-[#0B1220] flex items-center justify-center font-bold text-lg tracking-tight font-heading shadow-md shadow-[#06B6D4]/20 group-hover:scale-105 transition-transform">
-            GM
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-heading font-extrabold text-xl sm:text-2xl tracking-tight text-[#F8FAFC] group-hover:text-[#06B6D4] transition-colors">
-                GENAI MASTER
-              </span>
-              <span className="hidden md:inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#1E293B] text-[#06B6D4] border border-[#334155]">
-                v4.2
-              </span>
+      {/* 2. MAIN EDITORIAL HEADER */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+        <div className="flex items-center justify-between gap-4">
+          {/* Logo & Brand */}
+          <div
+            onClick={() => onSelectTab('curriculum')}
+            className="flex items-center gap-3 cursor-pointer group select-none"
+          >
+            {/* GM Logo Badge with Hover Rotation & Reveal */}
+            <div className="w-10 h-10 bg-[#111111] text-[#F4F0E8] rounded-xl flex items-center justify-center font-editorial font-bold text-lg shadow-sm border border-[#111111] transition-transform duration-300 group-hover:rotate-2 group-hover:scale-105">
+              <span>GM</span>
             </div>
-            <p className="text-[11px] text-[#94A3B8] font-sans -mt-0.5 hidden sm:block">
-              Interactive Generative AI Engineering Curriculum
-            </p>
-          </div>
-        </button>
 
-        {/* Center: Search Box */}
-        <div className="flex-1 max-w-md hidden md:block">
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="font-editorial text-xl sm:text-2xl font-bold tracking-tight text-[#111111]">
+                  GENAI MASTER
+                </span>
+                <span className="hidden md:inline text-[10px] px-1.5 py-0.5 bg-[#111111] text-[#C5A059] font-mono uppercase tracking-widest font-bold rounded">
+                  v2.6
+                </span>
+              </div>
+              <p className="text-[10px] sm:text-[11px] text-[#77736C] font-mono tracking-wide uppercase hidden sm:block">
+                The Interactive Generative AI Engineering Curriculum
+              </p>
+            </div>
+          </div>
+
+          {/* Search Trigger Bar (Center) */}
           <button
             onClick={onOpenSearch}
-            className="w-full flex items-center justify-between px-3.5 py-2 rounded-xl bg-[#111827] border border-[#1E293B] text-xs text-[#94A3B8] hover:border-[#06B6D4]/50 hover:bg-[#151D30] transition-all shadow-inner cursor-pointer"
+            className="hidden md:flex items-center gap-3 px-4 py-2 bg-[#FFFFFF] hover:bg-[#EEE9DF]/70 border border-[#111111]/25 hover:border-[#111111] rounded-xl text-xs font-mono text-[#77736C] hover:text-[#111111] transition-all cursor-pointer shadow-sm w-72 lg:w-80 justify-between"
           >
-            <div className="flex items-center gap-2.5">
-              <Search className="w-4 h-4 text-[#06B6D4]" />
-              <span className="font-sans text-xs">Search courses, concepts, models...</span>
+            <div className="flex items-center gap-2">
+              <Search className="w-3.5 h-3.5 text-[#111111]" />
+              <span className="text-[#4A4742]">Search concepts, RAG, LoRA...</span>
             </div>
-            <kbd className="px-2 py-0.5 rounded bg-[#1E293B] border border-[#334155] text-[10px] font-mono text-[#94A3B8]">
-              ⌘ K
+            <kbd className="px-1.5 py-0.5 text-[10px] bg-[#EEE9DF] border border-[#111111]/20 rounded text-[#111111] font-bold">
+              ⌘K
             </kbd>
           </button>
-        </div>
 
-        {/* Right Side: Language, Notification, AI Mentor, Profile Menu */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          {/* Mobile Search Button */}
-          <button
-            onClick={onOpenSearch}
-            className="md:hidden p-2 rounded-xl bg-[#111827] border border-[#1E293B] text-[#94A3B8] hover:text-white cursor-pointer"
-            title="Search (⌘K)"
-          >
-            <Search className="w-4 h-4" />
-          </button>
+          {/* Right Action Controls */}
+          <div className="flex items-center gap-2 sm:gap-3">
+            {/* Language Selector */}
+            <div className="relative hidden sm:block">
+              <select
+                value={currentLang}
+                onChange={(e) => onLanguageChange(e.target.value)}
+                className="appearance-none bg-[#FFFFFF] border border-[#111111]/20 hover:border-[#111111] text-[#111111] text-xs font-mono px-3 py-2 pr-7 rounded-xl focus:outline-none cursor-pointer transition shadow-sm"
+              >
+                {SUPPORTED_LANGUAGES.map((lang) => (
+                  <option key={lang.code} value={lang.code}>
+                    {lang.nativeName}
+                  </option>
+                ))}
+              </select>
+              <Globe className="w-3.5 h-3.5 text-[#77736C] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            </div>
 
-          {/* Language Selector */}
-          <div className="relative hidden sm:flex items-center bg-[#111827] border border-[#1E293B] rounded-xl px-2.5 py-1.5 text-xs text-[#F8FAFC] hover:border-[#334155] transition-colors">
-            <Globe className="w-3.5 h-3.5 text-[#06B6D4] mr-1.5 shrink-0" />
-            <select
-              value={currentLang}
-              onChange={(e) => onLanguageChange(e.target.value)}
-              className="bg-transparent text-xs text-[#F8FAFC] font-sans font-medium focus:outline-none cursor-pointer pr-1"
-            >
-              {SUPPORTED_LANGUAGES.map((l) => (
-                <option key={l.code} value={l.code} className="bg-[#111827] text-white">
-                  {l.flag} {l.name}
-                </option>
-              ))}
-            </select>
-          </div>
+            {/* Notifications Dropdown */}
+            <div className="relative" ref={notifRef}>
+              <button
+                onClick={() => setIsNotificationsOpen(!isNotificationsOpen)}
+                className="p-2.5 bg-[#FFFFFF] hover:bg-[#EEE9DF] border border-[#111111]/20 hover:border-[#111111] text-[#111111] rounded-xl transition cursor-pointer relative shadow-sm"
+                title="Notifications"
+              >
+                <Bell className="w-4 h-4" />
+                {unreadNotifications > 0 && (
+                  <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#B8860B] rounded-full ring-2 ring-[#FAF8F2]" />
+                )}
+              </button>
 
-          {/* Notification Button & Popover */}
-          <div className="relative" ref={notifRef}>
-            <button
-              onClick={() => {
-                setIsNotificationsOpen(!isNotificationsOpen);
-                setUnreadNotifications(0);
-              }}
-              className="relative p-2 rounded-xl bg-[#111827] border border-[#1E293B] text-[#94A3B8] hover:text-[#F8FAFC] hover:border-[#334155] transition-colors cursor-pointer"
-              title="Notifications"
-            >
-              <Bell className="w-4 h-4" />
-              {unreadNotifications > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#06B6D4] text-[#0B1220] font-mono font-bold text-[9px] flex items-center justify-center">
-                  {unreadNotifications}
-                </span>
-              )}
-            </button>
-
-            {isNotificationsOpen && (
-              <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl bg-[#111827] border border-[#1E293B] shadow-2xl p-4 space-y-3 z-50 animate-fadeIn">
-                <div className="flex items-center justify-between border-b border-[#1E293B] pb-2">
-                  <span className="font-heading font-bold text-sm text-white">Notifications</span>
-                  <span className="text-[10px] font-mono text-[#06B6D4]">3 Recent Updates</span>
-                </div>
-                <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
-                  {notifications.map((n) => (
-                    <div
-                      key={n.id}
-                      className={`p-3 rounded-xl border text-xs space-y-1 ${
-                        n.unread
-                          ? 'bg-[#1E293B]/60 border-[#06B6D4]/30'
-                          : 'bg-[#0B1220]/60 border-[#1E293B]'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="font-semibold text-white">{n.title}</span>
-                        <span className="text-[10px] font-mono text-[#64748B]">{n.time}</span>
-                      </div>
-                      <p className="text-[#94A3B8] text-[11px] leading-relaxed">{n.desc}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* AI Mentor Button */}
-          <button
-            onClick={onOpenAiTutor}
-            className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#06B6D4] to-[#2563EB] hover:opacity-95 text-[#0B1220] font-heading font-bold text-xs flex items-center gap-1.5 shadow-md shadow-[#06B6D4]/20 transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
-          >
-            <Sparkles className="w-3.5 h-3.5 fill-[#0B1220]" />
-            <span className="hidden sm:inline">Ask AI Mentor</span>
-            <span className="sm:hidden">Mentor</span>
-          </button>
-
-          {/* Profile Menu Trigger & Popover */}
-          <div className="relative" ref={profileRef}>
-            <button
-              onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
-              className="flex items-center gap-2 p-1.5 sm:px-3 sm:py-1.5 rounded-xl bg-[#111827] border border-[#1E293B] hover:border-[#334155] transition-colors cursor-pointer"
-            >
-              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#1E293B] to-[#334155] border border-[#475569] flex items-center justify-center font-bold text-xs text-[#06B6D4]">
-                {userProfile.name ? userProfile.name.slice(0, 2).toUpperCase() : 'DK'}
-              </div>
-              <span className="hidden md:inline text-xs font-semibold text-[#F8FAFC] max-w-[100px] truncate">
-                {userProfile.name ? userProfile.name.split(' ')[0] : 'Engineer'}
-              </span>
-              <ChevronDown className="w-3.5 h-3.5 text-[#64748B] hidden sm:inline" />
-            </button>
-
-            {isProfileMenuOpen && (
-              <div className="absolute right-0 mt-2 w-72 rounded-2xl bg-[#111827] border border-[#1E293B] shadow-2xl p-4 space-y-4 z-50 animate-fadeIn">
-                <div className="flex items-center gap-3 border-b border-[#1E293B] pb-3">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#06B6D4] to-[#2563EB] text-[#0B1220] font-bold text-sm flex items-center justify-center">
-                    {userProfile.name ? userProfile.name.slice(0, 2).toUpperCase() : 'DK'}
-                  </div>
-                  <div className="overflow-hidden">
-                    <h4 className="text-sm font-bold text-white truncate">{userProfile.name}</h4>
-                    <p className="text-[11px] text-[#94A3B8] truncate">{userProfile.role}</p>
-                    <span className="text-[10px] font-mono text-[#D4A72C]">
-                      Level {userProfile.level} • {userProfile.xp.toLocaleString()} XP
+              {isNotificationsOpen && (
+                <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-[#FFFFFF] border-2 border-[#111111] rounded-2xl shadow-xl z-50 p-4 space-y-3 font-sans animate-fadeIn">
+                  <div className="flex items-center justify-between border-b border-[#111111]/10 pb-2">
+                    <h4 className="font-editorial font-bold text-sm text-[#111111]">
+                      System Notifications
+                    </h4>
+                    <span className="text-[10px] font-mono bg-[#111111] text-[#C5A059] px-2 py-0.5 rounded font-bold">
+                      {unreadNotifications} NEW
                     </span>
                   </div>
-                </div>
 
-                <div className="space-y-1 text-xs">
-                  <button
-                    onClick={() => {
-                      onSelectTab('certificate');
-                      setIsProfileMenuOpen(false);
-                    }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-[#1E293B] text-[#94A3B8] hover:text-white transition cursor-pointer"
-                  >
-                    <Award className="w-4 h-4 text-[#D4A72C]" />
-                    <span>My Verified Diplomas</span>
-                  </button>
-                  <button
-                    onClick={() => {
-                      onSelectTab('interview');
-                      setIsProfileMenuOpen(false);
-                    }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-[#1E293B] text-[#94A3B8] hover:text-white transition cursor-pointer"
-                  >
-                    <BarChart3 className="w-4 h-4 text-[#06B6D4]" />
-                    <span>Learning Analytics & Evals</span>
-                  </button>
-                  {onOpenStudyMode && (
+                  <div className="space-y-2 max-h-64 overflow-y-auto">
+                    {notifications.map((n) => (
+                      <div
+                        key={n.id}
+                        className={`p-2.5 rounded-xl border text-xs transition ${
+                          n.unread
+                            ? 'bg-[#FAF8F2] border-[#111111]/30 font-medium'
+                            : 'bg-white border-transparent text-[#77736C]'
+                        }`}
+                      >
+                        <div className="font-bold text-[#111111]">{n.title}</div>
+                        <div className="text-[11px] text-[#4A4742] mt-0.5">{n.desc}</div>
+                        <div className="text-[10px] font-mono text-[#77736C] mt-1">{n.time}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Signature "✦ ASK AI MENTOR" Button */}
+            <button
+              onClick={onOpenAiTutor}
+              className="flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-[#111111] hover:bg-[#242220] text-[#F4F0E8] text-xs font-mono font-bold uppercase tracking-wider transition-all duration-200 shadow-md hover:scale-[1.02] active:scale-[0.98] cursor-pointer group"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-[#C5A059] group-hover:rotate-12 transition-transform" />
+              <span>✦ ASK AI MENTOR</span>
+            </button>
+
+            {/* Profile Avatar Trigger */}
+            <div className="relative" ref={profileRef}>
+              <button
+                onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
+                className="flex items-center gap-2 p-1.5 sm:px-2.5 sm:py-1.5 bg-[#FFFFFF] hover:bg-[#EEE9DF] border border-[#111111]/20 hover:border-[#111111] rounded-xl transition cursor-pointer shadow-sm"
+              >
+                <div className="w-7 h-7 bg-[#111111] text-[#F4F0E8] rounded-lg flex items-center justify-center text-xs font-bold font-mono">
+                  {userProfile.name?.slice(0, 2).toUpperCase() || 'AT'}
+                </div>
+                <ChevronDown className="w-3 h-3 text-[#77736C] hidden sm:block" />
+              </button>
+
+              {isProfileMenuOpen && (
+                <div className="absolute right-0 mt-2 w-72 bg-[#FFFFFF] border-2 border-[#111111] rounded-2xl shadow-xl z-50 p-4 space-y-3 font-sans animate-fadeIn">
+                  <div className="border-b border-[#111111]/10 pb-3">
+                    <div className="font-bold text-sm text-[#111111]">{userProfile.name}</div>
+                    <div className="text-xs text-[#77736C] font-mono">{userProfile.email}</div>
+                    <div className="text-[11px] text-[#C5A059] font-mono font-bold mt-1">
+                      {userProfile.role}
+                    </div>
+                  </div>
+
+                  <div className="space-y-1 text-xs">
                     <button
                       onClick={() => {
-                        onOpenStudyMode();
+                        onSelectTab('certificate');
                         setIsProfileMenuOpen(false);
                       }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-[#1E293B] text-[#94A3B8] hover:text-white transition cursor-pointer"
+                      className="w-full text-left px-3 py-2 rounded-lg hover:bg-[#FAF8F2] flex items-center gap-2 text-[#111111] font-medium"
                     >
-                      <Code2 className="w-4 h-4 text-[#2563EB]" />
-                      <span>AI Study Mode & Formulae</span>
+                      <Award className="w-4 h-4 text-[#B8860B]" />
+                      <span>Certified Diplomas</span>
                     </button>
-                  )}
+                    <button
+                      onClick={() => {
+                        onSelectTab('interview');
+                        setIsProfileMenuOpen(false);
+                      }}
+                      className="w-full text-left px-3 py-2 rounded-lg hover:bg-[#FAF8F2] flex items-center gap-2 text-[#111111] font-medium"
+                    >
+                      <BarChart3 className="w-4 h-4 text-[#111111]" />
+                      <span>Evaluation Analytics</span>
+                    </button>
+                  </div>
                 </div>
-              </div>
-            )}
-          </div>
+              )}
+            </div>
 
-          {/* Mobile Hamburger Toggle */}
-          <button
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="lg:hidden p-2 rounded-xl bg-[#111827] border border-[#1E293B] text-[#94A3B8] hover:text-white cursor-pointer"
-          >
-            {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
+            {/* Mobile Menu Toggle */}
+            <button
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              className="lg:hidden p-2 bg-[#FFFFFF] border border-[#111111]/20 rounded-xl text-[#111111]"
+            >
+              {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* 3. MAIN HORIZONTAL NAVIGATION BAR (Desktop) */}
-      <nav
-        aria-label="Main Navigation"
-        className="hidden lg:block w-full bg-[#0B1220] border-t border-[#1E293B]"
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-1 py-1">
+      {/* 3. NAVIGATION TAB BAR (DESKTOP) */}
+      <div className="hidden lg:block border-t border-[#111111]/10 bg-[#FFFFFF]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <nav className="flex items-center gap-1 overflow-x-auto scrollbar-none py-1.5">
             {navItems.map((item) => {
+              const isActive = currentTab === item.id;
               const Icon = item.icon;
-              const isActive =
-                currentTab === item.id ||
-                (item.id === 'sandbox' && currentTab === 'labs') ||
-                (item.id === 'research' && currentTab === 'papers');
-
               return (
                 <button
                   key={item.id}
                   onClick={() => onSelectTab(item.id)}
-                  className={`group relative flex items-center gap-2 px-3.5 py-2.5 rounded-lg text-xs font-semibold tracking-wide transition-all cursor-pointer ${
+                  className={`relative flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-mono font-bold tracking-wider uppercase transition-all duration-200 cursor-pointer whitespace-nowrap ${
                     isActive
-                      ? 'bg-[#111827] text-white font-bold shadow-xs'
-                      : 'text-[#94A3B8] hover:text-white hover:bg-[#111827]/50'
+                      ? 'bg-[#111111] text-[#F4F0E8] shadow-sm'
+                      : 'text-[#4A4742] hover:text-[#111111] hover:bg-[#FAF8F2]'
                   }`}
                 >
-                  <Icon
-                    className={`w-3.5 h-3.5 ${
-                      isActive ? 'text-[#06B6D4]' : 'text-[#64748B] group-hover:text-[#94A3B8]'
-                    }`}
-                  />
+                  <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-[#C5A059]' : 'text-[#77736C]'}`} />
                   <span>{item.label}</span>
-
-                  <span
-                    className={`text-[10px] px-1.5 py-0.5 rounded font-mono font-normal ${
-                      isActive
-                        ? 'bg-[#1E293B] text-[#06B6D4] border border-[#06B6D4]/30'
-                        : 'bg-[#1E293B]/60 text-[#64748B]'
-                    }`}
-                  >
-                    {item.sublabel}
-                  </span>
-
-                  {/* Active bottom cyan accent line */}
                   {isActive && (
-                    <span className="absolute bottom-0 left-3 right-3 h-[2px] bg-[#06B6D4] rounded-t" />
+                    <span className="absolute bottom-0 left-3 right-3 h-[2px] bg-[#C5A059]" />
                   )}
                 </button>
               );
             })}
-          </div>
-
-          {/* Right Action: AI Study Mode */}
-          {onOpenStudyMode && (
-            <button
-              onClick={onOpenStudyMode}
-              className="flex items-center gap-1.5 text-xs text-[#06B6D4] hover:text-white font-mono transition-colors cursor-pointer px-3 py-1.5 rounded-lg hover:bg-[#111827]"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Study Mode & Formulae</span>
-            </button>
-          )}
+          </nav>
         </div>
-      </nav>
+      </div>
 
-      {/* Mobile Drawer Navigation */}
+      {/* 4. MOBILE DRAWER NAVIGATION */}
       {isMobileMenuOpen && (
-        <div className="lg:hidden border-t border-[#1E293B] bg-[#0B1220] px-4 py-4 space-y-2 animate-fadeIn">
+        <div className="lg:hidden border-t border-[#111111]/15 bg-[#FAF8F2] p-4 space-y-2 font-mono text-xs animate-fadeIn">
           {navItems.map((item) => {
+            const isActive = currentTab === item.id;
             const Icon = item.icon;
-            const isActive =
-              currentTab === item.id ||
-              (item.id === 'sandbox' && currentTab === 'labs') ||
-              (item.id === 'research' && currentTab === 'papers');
-
             return (
               <button
                 key={item.id}
@@ -461,17 +414,17 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onSelectTab(item.id);
                   setIsMobileMenuOpen(false);
                 }}
-                className={`w-full flex items-center justify-between p-3 rounded-xl text-xs font-semibold transition ${
+                className={`w-full flex items-center justify-between p-3 rounded-xl border transition ${
                   isActive
-                    ? 'bg-[#111827] text-[#06B6D4] border border-[#06B6D4]/30 font-bold'
-                    : 'text-[#94A3B8] hover:bg-[#111827]/50 hover:text-white'
+                    ? 'bg-[#111111] text-[#F4F0E8] border-[#111111]'
+                    : 'bg-[#FFFFFF] text-[#111111] border-[#111111]/15 hover:bg-[#EEE9DF]'
                 }`}
               >
                 <div className="flex items-center gap-2.5">
-                  <Icon className="w-4 h-4" />
-                  <span>{item.label}</span>
+                  <Icon className={`w-4 h-4 ${isActive ? 'text-[#C5A059]' : 'text-[#111111]'}`} />
+                  <span className="font-bold">{item.label}</span>
                 </div>
-                <span className="text-[10px] font-mono text-[#64748B]">{item.sublabel}</span>
+                <span className="text-[10px] text-[#77736C]">{item.sublabel}</span>
               </button>
             );
           })}

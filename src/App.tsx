@@ -3,6 +3,9 @@ import { UserProfile, GenAiConcept } from './types';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { SearchModal } from './components/layout/SearchModal';
+import { CustomCursor } from './components/layout/CustomCursor';
+import { ScrollProgressBar } from './components/layout/ScrollProgressBar';
+import { AmbientBackground } from './components/layout/AmbientBackground';
 import { GenAiRoadmapView } from './components/roadmap/GenAiRoadmapView';
 import { ConceptLearningView } from './components/concept/ConceptLearningView';
 import { AdaptivePathView } from './components/adaptive/AdaptivePathView';
@@ -148,7 +151,16 @@ export default function App() {
   const currentConcept = selectedConceptId ? getConceptById(selectedConceptId) : null;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0B1220] text-[#F8FAFC] selection:bg-[#06B6D4] selection:text-[#0B1220] font-sans antialiased overflow-x-hidden">
+    <div className="min-h-screen flex flex-col bg-[#F4F0E8] text-[#111111] selection:bg-[#111111] selection:text-[#F4F0E8] font-sans antialiased overflow-x-hidden relative">
+      {/* Top 2.5px Precision Scroll Progress */}
+      <ScrollProgressBar />
+
+      {/* Subtle Animated Ambient Background (Grid & Floating Particles) */}
+      <AmbientBackground />
+
+      {/* Desktop Luxury Magnetic Cursor */}
+      <CustomCursor />
+
       {/* Top Header & Futuristic Navigation Bar */}
       <Navbar
         currentTab={currentTab}
@@ -161,7 +173,7 @@ export default function App() {
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 w-full pb-12">
+      <main className="flex-1 w-full pb-12 relative z-10">
         {/* TAB 1: CURRICULUM / ROADMAP */}
         {(currentTab === 'curriculum' || currentTab === 'roadmap') && (
           <>
@@ -170,7 +182,7 @@ export default function App() {
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-4">
                   <button
                     onClick={() => setSelectedConceptId(null)}
-                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#111827] border border-[#1E293B] hover:border-[#06B6D4] text-xs font-mono text-[#94A3B8] hover:text-white transition cursor-pointer"
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#FFFFFF] border border-[#111111]/30 hover:border-[#111111] text-xs font-mono text-[#111111] hover:bg-[#EEE9DF] transition cursor-pointer shadow-sm"
                   >
                     ← Back to 19-Level Roadmap
                   </button>

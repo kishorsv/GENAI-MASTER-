@@ -72,126 +72,139 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/80 backdrop-blur-sm font-sans">
-      <div className="w-full max-w-2xl bg-[#111827] border border-[#1E293B] rounded-2xl shadow-2xl overflow-hidden animate-fadeIn">
+    <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-4 bg-black/60 backdrop-blur-sm font-sans">
+      <div className="w-full max-w-2xl bg-[#FFFFFF] border-2 border-[#111111] rounded-2xl shadow-2xl overflow-hidden card-editorial-shadow animate-fadeIn">
         {/* Search Bar Input */}
-        <div className="flex items-center px-4 py-3.5 border-b border-[#1E293B] bg-[#0B1220]">
-          <Search className="w-4 h-4 text-[#06B6D4] mr-3 shrink-0" />
+        <div className="flex items-center px-4 py-3.5 border-b border-[#111111]/15 bg-[#FAF8F2]">
+          <Search className="w-4 h-4 text-[#111111] mr-3 shrink-0" />
           <input
             type="text"
             autoFocus
             placeholder="Search concepts, RAG, LoRA, Attention, arXiv papers, DeepSeek-R1..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="w-full bg-transparent text-sm text-[#F8FAFC] placeholder-[#64748B] focus:outline-none font-sans"
+            className="w-full bg-transparent text-sm text-[#111111] placeholder-[#77736C] focus:outline-none font-sans"
           />
           {query && (
             <button
               onClick={() => setQuery('')}
-              className="p-1 text-[#94A3B8] hover:text-white mr-2 cursor-pointer"
+              className="p-1 text-[#77736C] hover:text-[#111111] mr-2 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           )}
           <button
             onClick={onClose}
-            className="px-2 py-0.5 text-[10px] font-mono uppercase bg-[#1E293B] border border-[#334155] text-[#94A3B8] hover:text-white rounded cursor-pointer"
+            className="px-2 py-0.5 text-[10px] font-mono uppercase bg-[#EEE9DF] border border-[#111111]/30 text-[#111111] rounded cursor-pointer font-bold"
           >
             ESC
           </button>
         </div>
 
-        {/* Results Body */}
+        {/* Search Results Area */}
         <div className="max-h-[60vh] overflow-y-auto p-4 space-y-4">
           {!query.trim() ? (
-            <div className="py-8 text-center text-xs text-[#94A3B8] space-y-2">
-              <Sparkles className="w-5 h-5 mx-auto text-[#06B6D4]" />
-              <p>Type keywords to search across 19 levels of pure Generative AI concepts and research.</p>
-              <div className="flex flex-wrap justify-center gap-2 pt-2">
-                {['Self-Attention', 'RAG Pipeline', 'LoRA Fine-Tuning', 'ReAct Agent', 'Diffusion Denoising', 'DeepSeek R1', 'Vector Databases'].map((tag) => (
+            <div className="text-center py-8 space-y-2">
+              <div className="text-xs font-mono text-[#77736C] uppercase tracking-wider font-bold">
+                Quick Navigation &amp; Suggestions
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+                {[
+                  'Scaled Dot-Product Attention',
+                  'Reciprocal Rank Fusion',
+                  'ReAct Agent Loops',
+                  'LoRA Adapters',
+                  'Multi-Head Latent Attention',
+                  'vLLM Paged Memory'
+                ].map((s) => (
                   <button
-                    key={tag}
-                    onClick={() => setQuery(tag)}
-                    className="px-2.5 py-1 bg-[#0B1220] border border-[#1E293B] hover:border-[#06B6D4]/50 text-[11px] font-mono text-[#94A3B8] hover:text-white rounded-lg cursor-pointer"
+                    key={s}
+                    onClick={() => setQuery(s)}
+                    className="px-3 py-1.5 rounded-lg bg-[#FAF8F2] hover:bg-[#EEE9DF] text-xs font-mono text-[#111111] border border-[#111111]/20 transition cursor-pointer"
                   >
-                    {tag}
+                    {s}
                   </button>
                 ))}
               </div>
             </div>
-          ) : results.concepts.length === 0 && results.levels.length === 0 && results.papers.length === 0 ? (
-            <div className="py-8 text-center text-xs text-[#94A3B8]">
-              No matching GenAI concepts found for &quot;{query}&quot;.
-            </div>
           ) : (
-            <div className="space-y-4">
-              {/* Concepts */}
-              {results.concepts.length > 0 && (
-                <div className="space-y-1.5">
-                  <div className="text-[10px] font-mono uppercase tracking-widest text-[#06B6D4] font-bold px-1">
-                    Generative AI Concepts
-                  </div>
-                  {results.concepts.map((c) => (
-                    <button
-                      key={c.id}
-                      onClick={() => {
-                        onSelectConcept(c.id);
-                        onClose();
-                      }}
-                      className="w-full text-left p-3 bg-[#0B1220] hover:bg-[#1E293B] border border-[#1E293B] hover:border-[#06B6D4]/40 rounded-xl flex items-center justify-between transition-colors cursor-pointer group"
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <BookOpen className="w-4 h-4 text-[#06B6D4] shrink-0" />
-                        <div>
-                          <div className="font-bold text-xs sm:text-sm text-white group-hover:text-[#06B6D4]">
-                            {c.name}
-                          </div>
-                          <div className="text-[10px] text-[#94A3B8] line-clamp-1">{c.tagline}</div>
-                        </div>
-                      </div>
-                      <ArrowRight className="w-3.5 h-3.5 text-[#64748B] group-hover:text-[#06B6D4]" />
-                    </button>
-                  ))}
+            <>
+              {results.concepts.length === 0 &&
+              results.levels.length === 0 &&
+              results.papers.length === 0 ? (
+                <div className="text-center py-8 text-xs font-mono text-[#77736C]">
+                  No technical modules matched &quot;{query}&quot;. Try searching for &quot;Attention&quot;, &quot;RAG&quot;, or &quot;LoRA&quot;.
                 </div>
-              )}
+              ) : (
+                <div className="space-y-4">
+                  {/* Concepts */}
+                  {results.concepts.length > 0 && (
+                    <div className="space-y-2">
+                      <div className="text-[10px] font-mono uppercase tracking-wider text-[#77736C] font-bold">
+                        Curriculum Concepts ({results.concepts.length})
+                      </div>
+                      <div className="space-y-1.5">
+                        {results.concepts.map((c) => (
+                          <div
+                            key={c.id}
+                            onClick={() => {
+                              onSelectConcept(c.id);
+                              onClose();
+                            }}
+                            className="p-3 bg-[#FAF8F2] hover:bg-[#EEE9DF] border border-[#111111]/15 rounded-xl cursor-pointer transition flex items-center justify-between group"
+                          >
+                            <div className="space-y-0.5">
+                              <div className="flex items-center gap-2">
+                                <span className="text-xs font-mono font-bold px-1.5 py-0.5 bg-[#111111] text-[#C5A059] rounded text-[10px]">
+                                  L{c.levelNumber}
+                                </span>
+                                <span className="text-xs font-bold text-[#111111] group-hover:text-black">
+                                  {c.name}
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-[#4A4742] line-clamp-1">
+                                {c.tagline}
+                              </p>
+                            </div>
+                            <ArrowRight className="w-4 h-4 text-[#77736C] group-hover:text-[#111111] group-hover:translate-x-0.5 transition" />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
-              {/* Research Papers */}
-              {results.papers.length > 0 && (
-                <div className="space-y-1.5">
-                  <div className="text-[10px] font-mono uppercase tracking-widest text-[#2563EB] font-bold px-1">
-                    ArXiv Research Papers
-                  </div>
-                  {results.papers.map(({ conceptId, paper }, i) => (
-                    <button
-                      key={i}
-                      onClick={() => {
-                        onSelectConcept(conceptId);
-                        onClose();
-                      }}
-                      className="w-full text-left p-3 bg-[#0B1220] hover:bg-[#1E293B] border border-[#1E293B] hover:border-[#2563EB]/40 rounded-xl flex items-center justify-between transition-colors cursor-pointer group"
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <FileText className="w-4 h-4 text-[#2563EB] shrink-0" />
-                        <div>
-                          <div className="font-bold text-xs sm:text-sm text-white group-hover:text-[#2563EB]">
-                            {paper.title} ({paper.year})
-                          </div>
-                          <div className="text-[10px] text-[#94A3B8] line-clamp-1">{paper.authors}</div>
-                        </div>
+                  {/* Levels */}
+                  {results.levels.length > 0 && (
+                    <div className="space-y-2">
+                      <div className="text-[10px] font-mono uppercase tracking-wider text-[#77736C] font-bold">
+                        Levels ({results.levels.length})
                       </div>
-                      <ArrowRight className="w-3.5 h-3.5 text-[#64748B] group-hover:text-[#2563EB]" />
-                    </button>
-                  ))}
+                      <div className="space-y-1.5">
+                        {results.levels.map((lvl) => (
+                          <div
+                            key={lvl.id}
+                            onClick={() => {
+                              onSelectTab('curriculum');
+                              onClose();
+                            }}
+                            className="p-3 bg-[#FAF8F2] hover:bg-[#EEE9DF] border border-[#111111]/15 rounded-xl cursor-pointer transition flex items-center justify-between"
+                          >
+                            <div>
+                              <div className="text-xs font-bold text-[#111111]">
+                                Level {lvl.levelNumber}: {lvl.title}
+                              </div>
+                              <p className="text-[11px] text-[#4A4742]">{lvl.tagline}</p>
+                            </div>
+                            <ArrowRight className="w-4 h-4 text-[#77736C]" />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
-            </div>
+            </>
           )}
-        </div>
-
-        {/* Footer */}
-        <div className="p-3 bg-[#0B1220] border-t border-[#1E293B] flex items-center justify-between text-[11px] text-[#64748B] font-mono">
-          <span>Navigate with mouse or keyboard</span>
-          <span>GENAI MASTER SEARCH</span>
         </div>
       </div>
     </div>

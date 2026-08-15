@@ -314,7 +314,7 @@ export const ConceptVideoComponent: React.FC<ConceptVideoComponentProps> = ({
       )}
 
       {/* THREE DISTINCT CARD SECTIONS FOR BEGINNER, INTERMEDIATE, AND ADVANCED */}
-      <div className="space-y-10">
+      <div className="space-y-8">
         {DIFFICULTY_TIERS.map((tier) => {
           // Skip if filter is set to another tier
           if (selectedDifficultyFilter !== 'All' && selectedDifficultyFilter !== tier.id) {
@@ -330,27 +330,27 @@ export const ConceptVideoComponent: React.FC<ConceptVideoComponentProps> = ({
           return (
             <div
               key={tier.id}
-              className={`p-5 sm:p-6 rounded-3xl bg-[#080b14] border ${tier.borderAccent} space-y-5 shadow-xl transition-all`}
+              className={`p-5 sm:p-6 rounded-3xl bg-[#0B1220] border ${tier.borderAccent} space-y-5 shadow-xl transition-all`}
               id={`video-section-${tier.id.toLowerCase()}`}
             >
               {/* Section Header */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-800/80 pb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#1E293B] pb-4">
                 <div className="flex items-center gap-3">
                   <div className={`p-2.5 rounded-xl border ${tier.colorBadge}`}>
                     <TierIcon className="w-5 h-5" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <h4 className="text-lg sm:text-xl font-bold text-white tracking-tight">
+                      <h4 className="text-lg sm:text-xl font-bold text-white tracking-tight font-heading">
                         {tier.label}
                       </h4>
                       {hasVideos && (
-                        <span className="px-2 py-0.5 rounded bg-gray-900 border border-gray-800 text-[11px] font-mono text-gray-300">
+                        <span className="px-2 py-0.5 rounded bg-[#111827] border border-[#1E293B] text-[11px] font-mono text-[#94A3B8]">
                           {watchedInTier}/{tierVideos.length} Watched
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-gray-400 font-sans mt-0.5">{tier.sublabel}</p>
+                    <p className="text-xs text-[#94A3B8] font-sans mt-0.5">{tier.sublabel}</p>
                   </div>
                 </div>
 
@@ -359,11 +359,11 @@ export const ConceptVideoComponent: React.FC<ConceptVideoComponentProps> = ({
                   href={tierSearchUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gray-900 hover:bg-gray-800 border border-gray-800 text-xs font-mono text-gray-300 hover:text-white transition shrink-0 self-start sm:self-auto cursor-pointer"
+                  className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#111827] hover:bg-[#1E293B] border border-[#1E293B] text-xs font-mono text-[#94A3B8] hover:text-white transition shrink-0 self-start sm:self-auto cursor-pointer"
                 >
-                  <Search className="w-3.5 h-3.5 text-red-400" />
+                  <Search className="w-3.5 h-3.5 text-[#06B6D4]" />
                   <span>Search {tier.id} on YouTube</span>
-                  <ExternalLink className="w-3 h-3 text-gray-500" />
+                  <ExternalLink className="w-3 h-3 text-[#64748B]" />
                 </a>
               </div>
 
@@ -385,17 +385,17 @@ export const ConceptVideoComponent: React.FC<ConceptVideoComponentProps> = ({
                 </div>
               ) : (
                 /* Fallback Card when NO video exists for this specific difficulty level */
-                <div className="p-6 sm:p-8 rounded-2xl bg-gradient-to-br from-[#0d111d] to-[#080a12] border border-dashed border-gray-800 text-center space-y-4">
+                <div className="p-6 sm:p-8 rounded-2xl bg-gradient-to-br from-[#111827] to-[#0B1220] border border-dashed border-[#1E293B] text-center space-y-4">
                   <div className="w-14 h-14 rounded-2xl bg-red-950/60 border border-red-500/30 flex items-center justify-center mx-auto text-red-400 shadow-lg">
                     <Youtube className="w-7 h-7" />
                   </div>
 
                   <div className="space-y-1 max-w-md mx-auto">
-                    <h5 className="text-base font-bold text-white">
+                    <h5 className="text-base font-bold text-white font-heading">
                       No Static {tier.label} Video Linked Yet
                     </h5>
-                    <p className="text-xs text-gray-400 font-sans leading-relaxed">
-                      No hardcoded {tier.id.toLowerCase()} lecture is tied to "{conceptName}". Click below to launch a targeted YouTube educational search stream with verified filters.
+                    <p className="text-xs text-[#94A3B8] font-sans leading-relaxed">
+                      No hardcoded {tier.id.toLowerCase()} lecture is tied to &quot;{conceptName}&quot;. Click below to launch a targeted YouTube educational search stream with verified filters.
                     </p>
                   </div>
 
@@ -403,10 +403,10 @@ export const ConceptVideoComponent: React.FC<ConceptVideoComponentProps> = ({
                     href={tierSearchUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white font-mono font-bold text-xs uppercase tracking-wider transition shadow-lg shadow-red-950/60 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-mono font-bold text-xs uppercase tracking-wider transition shadow-lg shadow-red-950/60 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
                   >
                     <Search className="w-4 h-4" />
-                    <span>Search YouTube for "{conceptName} {tier.id}"</span>
+                    <span>Search YouTube for &quot;{conceptName} {tier.id}&quot;</span>
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                 </div>
