@@ -1,7 +1,7 @@
 import express from "express";
 import path from "path";
 import { createServer as createViteServer } from "vite";
-import { GoogleGenAI, Type } from "@google/genai";
+import { GoogleGenAI, Type, GenerateVideosOperation } from "@google/genai";
 import dotenv from "dotenv";
 
 dotenv.config();
@@ -190,6 +190,118 @@ app.post("/api/ai/generate-diagram-image", async (req, res) => {
       explanation: "Generated high-resolution concept illustration schematic.",
       error: error?.message,
     });
+  }
+});
+
+// Veo Image-to-Video Animation Generation API
+app.post("/api/ai/generate-video", async (req, res) => {
+  try {
+    const { imageBase64, mimeType = "image/png", prompt, aspectRatio = "16:9", model = "veo-3.1-fast-generate-preview" } = req.body;
+    const ai = getAI();
+
+    const cleanBase64 = imageBase64 ? imageBase64.replace(/^data:[^;]+;base64,/, "") : "";
+    const cleanMimeType = mimeType || (imageBase64 && imageBase64.startsWith("data:") ? imageBase64.split(";")[0].replace("data:", "") : "image/png");
+
+    let operation;
+    if (cleanBase64) {
+      operation = await ai.models.generateVideos({
+        model: model || "veo-3.1-fast-generate-preview",
+        prompt: prompt || "Cinematic video animation with natural lighting, subtle camera dolly motion, and fluid physics.",
+        image: {
+          imageBytes: cleanBase64,
+          mimeType: cleanMimeType || "image/png",
+        },
+        config: {
+          numberOfVideos: 1,
+          resolution: "720p",
+          aspectRatio: (aspectRatio as "16:9" | "9:16") || "16:9",
+        },
+      });
+    } else {
+      operation = await ai.models.generateVideos({
+        model: model || "veo-3.1-fast-generate-preview",
+        prompt: prompt || "Cinematic sci-fi visualization of generative AI foundation models in motion.",
+        config: {
+          numberOfVideos: 1,
+          resolution: "720p",
+          aspectRatio: (aspectRatio as "16:9" | "9:16") || "16:9",
+        },
+      });
+    }
+
+    res.json({ operationName: operation.name });
+  } catch (error: any) {
+    console.error("Veo generate video error:", error);
+    res.status(500).json({ error: error?.message || "Failed to start video generation" });
+  }
+});
+
+// Veo Video Polling Status API
+app.post("/api/ai/video-status", async (req, res) => {
+  try {
+    const { operationName } = req.body;
+    if (!operationName) {
+      return res.status(400).json({ error: "operationName is required" });
+    }
+    const ai = getAI();
+
+    const op = new GenerateVideosOperation();
+    op.name = operationName;
+    const updated = await ai.operations.getVideosOperation({ operation: op });
+
+    res.json({
+      done: Boolean(updated.done),
+      error: updated.error,
+      hasVideo: Boolean(updated.response?.generatedVideos?.[0]?.video?.uri),
+    });
+  } catch (error: any) {
+    console.error("Veo video status error:", error);
+    res.status(500).json({ error: error?.message, done: false });
+  }
+});
+
+// Veo Video Stream/Download API
+app.post("/api/ai/video-download", async (req, res) => {
+  try {
+    const { operationName } = req.body;
+    if (!operationName) {
+      return res.status(400).json({ error: "operationName is required" });
+    }
+    const ai = getAI();
+
+    const op = new GenerateVideosOperation();
+    op.name = operationName;
+    const updated = await ai.operations.getVideosOperation({ operation: op });
+    const uri = updated.response?.generatedVideos?.[0]?.video?.uri;
+
+    if (!uri) {
+      return res.status(404).json({ error: "Video URI not ready yet" });
+    }
+
+    const apiKey = process.env.GEMINI_API_KEY || "";
+    const videoRes = await fetch(uri, {
+      headers: { "x-goog-api-key": apiKey },
+    });
+
+    res.setHeader("Content-Type", "video/mp4");
+    if (videoRes.body) {
+      videoRes.body.pipeTo(
+        new WritableStream({
+          write(chunk) {
+            res.write(chunk);
+          },
+          close() {
+            res.end();
+          },
+        })
+      );
+    } else {
+      const buffer = await videoRes.arrayBuffer();
+      res.send(Buffer.from(buffer));
+    }
+  } catch (error: any) {
+    console.error("Veo video download error:", error);
+    res.status(500).json({ error: error?.message });
   }
 });
 

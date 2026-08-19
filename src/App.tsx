@@ -43,6 +43,17 @@ const INITIAL_PROFILE: UserProfile = {
   },
   masteredTestIds: ['c-tokens-logits'],
   bookmarks: ['c-self-attention', 'c-rag-fundamentals'],
+  bookmarkedVideoIds: ['v-attn-01', 'v-rag-01'],
+  watchedVideos: {
+    'v-tok-01': 'watched',
+    'v-emb-01': 'watched',
+    'v-attn-01': 'in_progress'
+  },
+  videoWatchHistory: {
+    'v-tok-01': { status: 'watched', conceptId: 'c-tokens-logits', updatedAt: new Date().toISOString() },
+    'v-emb-01': { status: 'watched', conceptId: 'c-embeddings-vectors', updatedAt: new Date().toISOString() },
+    'v-attn-01': { status: 'in_progress', conceptId: 'c-self-attention', updatedAt: new Date().toISOString() }
+  },
   currentConceptId: 'c-transformer-architecture',
   certificates: [
     {
@@ -240,6 +251,7 @@ export default function App() {
                   onSelectConcept={handleSelectConcept}
                   onCompleteConcept={handleToggleCompleteConcept}
                   onOpenAiTutor={(ctx) => handleOpenAiTutor(ctx || currentConcept.name)}
+                  onUpdateUserProfile={handleUpdateProfile}
                 />
               </div>
             ) : (

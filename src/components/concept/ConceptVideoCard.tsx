@@ -1,13 +1,13 @@
 import React from 'react';
 import { Play, ExternalLink, Bookmark, Star, Sparkles, Check, CheckCircle2, Youtube, Search, Clock, ShieldCheck, Tag } from 'lucide-react';
-import { GenAiVideoResource } from '../../types';
+import { GenAiVideoResource, VideoWatchStatus } from '../../types';
 import { getYouTubeSearchUrl } from '../../data/conceptVideoMapping';
 
 interface ConceptVideoCardProps {
   video: GenAiVideoResource;
   conceptName: string;
-  watchStatus: 'not_watched' | 'in_progress' | 'watched';
-  onUpdateWatchStatus: (status: 'not_watched' | 'in_progress' | 'watched') => void;
+  watchStatus: VideoWatchStatus;
+  onUpdateWatchStatus: (status: VideoWatchStatus) => void;
   isBookmarked: boolean;
   onToggleBookmark: () => void;
   onOpenEmbedModal: (video: GenAiVideoResource) => void;

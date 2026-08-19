@@ -2,6 +2,7 @@ import React from 'react';
 import { UserProfile, Certificate } from '../../types';
 import { Award, ShieldCheck, Download, Printer, CheckCircle2, Sparkles, ExternalLink } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { ActivityHeatmap } from './ActivityHeatmap';
 
 interface CertificateViewProps {
   userProfile: UserProfile;
@@ -151,6 +152,15 @@ export const CertificateView: React.FC<CertificateViewProps> = ({ userProfile })
           ))}
         </div>
       </div>
+
+      {/* Official Academic Attendance & Activity Heatmap */}
+      <ActivityHeatmap
+        userProfile={userProfile}
+        lastActiveDate={userProfile.lastActiveDate}
+        streakDays={userProfile.streakDays}
+        title="Official Fellowship Attendance & Study Heatmap"
+        subtitle="Cryptographically logged calendar activity verifying continuous laboratory participation, algorithm mastery, and sustained engineering velocity."
+      />
     </div>
   );
 };

@@ -18,12 +18,13 @@ import {
   Atom,
   AlertCircle
 } from 'lucide-react';
-import { GenAiVideoResource, UserProfile } from '../../types';
+import { GenAiVideoResource, UserProfile, VideoWatchStatus } from '../../types';
 import {
   getVideosForConcept,
   getYouTubeSearchUrl,
   VERIFIED_CONCEPT_VIDEOS
 } from '../../data/conceptVideoMapping';
+import { getConceptById } from '../../data/genAiMasterData';
 import { ConceptVideoCard } from './ConceptVideoCard';
 import { VideoEmbedModal } from './VideoEmbedModal';
 
@@ -100,13 +101,30 @@ export const ConceptVideoComponent: React.FC<ConceptVideoComponentProps> = ({
   const [isPipelineOpen, setIsPipelineOpen] = useState<boolean>(showMatchingPipeline);
   const [activeModalVideo, setActiveModalVideo] = useState<GenAiVideoResource | null>(null);
 
-  // Fallback local state for watch tracking and bookmarks if userProfile is not provided
-  const [localWatchedVideos, setLocalWatchedVideos] = useState<Record<string, 'not_watched' | 'in_progress' | 'watched'>>({});
-  const [localBookmarks, setLocalBookmarks] = useState<string[]>([]);
+  // Fallback local state for watch tracking and bookmarks with localStorage persistence
+  const [localWatchedVideos, setLocalWatchedVideos] = useState<Record<string, 'not_watched' | 'in_progress' | 'watched'>>(() => {
+    try {
+      const saved = localStorage.getItem('genai_watched_videos');
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  const [localBookmarks, setLocalBookmarks] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem('genai_bookmarked_videos');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
 
   // Derive human-readable concept name
   const conceptName = useMemo(() => {
     if (propConceptName) return propConceptName;
+    const lookup = getConceptById(conceptId);
+    if (lookup?.name) return lookup.name;
     const clean = conceptId.replace(/^c-|^c\d+-/, '').replace(/-/g, ' ');
     return clean.charAt(0).toUpperCase() + clean.slice(1);
   }, [conceptId, propConceptName]);
@@ -133,19 +151,36 @@ export const ConceptVideoComponent: React.FC<ConceptVideoComponentProps> = ({
     return localBookmarks.includes(videoId);
   };
 
-  const handleUpdateWatchStatus = (videoId: string, status: 'not_watched' | 'in_progress' | 'watched') => {
+  const handleUpdateWatchStatus = (videoId: string, status: VideoWatchStatus) => {
     const currentStatus = getWatchStatus(videoId);
     
-    // Update local state
-    setLocalWatchedVideos((prev) => ({
-      ...prev,
-      [videoId]: status
-    }));
+    // Update local state & localStorage
+    setLocalWatchedVideos((prev) => {
+      const updated = {
+        ...prev,
+        [videoId]: status
+      };
+      try {
+        localStorage.setItem('genai_watched_videos', JSON.stringify(updated));
+      } catch {
+        // ignore
+      }
+      return updated;
+    });
 
     if (userProfile && onUpdateUserProfile) {
       const updatedWatched = {
         ...(userProfile.watchedVideos || {}),
         [videoId]: status
+      };
+
+      const updatedHistory = {
+        ...(userProfile.videoWatchHistory || {}),
+        [videoId]: {
+          status,
+          conceptId,
+          updatedAt: new Date().toISOString()
+        }
       };
 
       let newXp = userProfile.xp;
@@ -157,6 +192,7 @@ export const ConceptVideoComponent: React.FC<ConceptVideoComponentProps> = ({
 
       onUpdateUserProfile({
         watchedVideos: updatedWatched,
+        videoWatchHistory: updatedHistory,
         xp: newXp
       });
     }
@@ -165,10 +201,16 @@ export const ConceptVideoComponent: React.FC<ConceptVideoComponentProps> = ({
   const handleToggleBookmark = (videoId: string) => {
     const isBookmarked = getIsBookmarked(videoId);
     
-    // Update local state
-    setLocalBookmarks((prev) =>
-      isBookmarked ? prev.filter((id) => id !== videoId) : [...prev, videoId]
-    );
+    // Update local state & localStorage
+    setLocalBookmarks((prev) => {
+      const updated = isBookmarked ? prev.filter((id) => id !== videoId) : [...prev, videoId];
+      try {
+        localStorage.setItem('genai_bookmarked_videos', JSON.stringify(updated));
+      } catch {
+        // ignore
+      }
+      return updated;
+    });
 
     if (userProfile && onUpdateUserProfile) {
       const currentBookmarks = userProfile.bookmarkedVideoIds || [];

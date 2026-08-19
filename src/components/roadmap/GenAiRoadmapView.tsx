@@ -38,6 +38,7 @@ import { ALL_GENAI_LEVELS, ALL_GENAI_CONCEPTS } from '../../data/genAiMasterData
 import { GenAiLevel, GenAiConcept, UserProfile } from '../../types';
 import { TiltCard } from './TiltCard';
 import { AiPipelineFlow } from './AiPipelineFlow';
+import { ActivityHeatmap } from '../profile/ActivityHeatmap';
 
 interface GenAiRoadmapViewProps {
   userProfile: UserProfile;
@@ -299,11 +300,22 @@ export const GenAiRoadmapView: React.FC<GenAiRoadmapViewProps> = ({
             </span>
             <div className="text-3xl font-editorial font-bold text-amber-600 flex items-center gap-1.5">
               <Flame className="w-7 h-7 fill-amber-500" />
-              <span>14 Days</span>
+              <span>{userProfile.streakDays || 14} Days</span>
             </div>
-            <p className="text-[11px] font-mono text-[#77736C]">1,450 XP Accumulated</p>
+            <p className="text-[11px] font-mono text-[#77736C]">{userProfile.xp?.toLocaleString() || '1,450'} XP Accumulated</p>
           </TiltCard>
         </div>
+      </section>
+
+      {/* 2B. ANNUAL ENGINEERING ACTIVITY HEATMAP */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <ActivityHeatmap
+          userProfile={userProfile}
+          lastActiveDate={userProfile.lastActiveDate}
+          streakDays={userProfile.streakDays}
+          title="Engineering Activity & Study Heatmap"
+          subtitle="Continuous 52-week ledger visualizing daily study cadence, interactive laboratory executions, and active streaks."
+        />
       </section>
 
       {/* 3. CONTINUE LEARNING CURRENT FOCUSED MODULE */}

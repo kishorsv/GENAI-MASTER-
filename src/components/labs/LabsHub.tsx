@@ -6,7 +6,8 @@ import { VectorSpaceVisualizer } from '../tools/VectorSpaceVisualizer';
 import { LoraCalculator } from '../tools/LoraCalculator';
 import { PromptStudio } from '../tools/PromptStudio';
 import { CodePlayground } from '../tools/CodePlayground';
-import { Layers, Cpu, Database, Compass, Calculator, Terminal, Sparkles, Sliders, Play, FileCode, CheckCircle2 } from 'lucide-react';
+import { VeoVideoAnimator } from '../tools/VeoVideoAnimator';
+import { Layers, Cpu, Database, Compass, Calculator, Terminal, Sparkles, Sliders, Play, FileCode, CheckCircle2, Film } from 'lucide-react';
 
 interface LabsHubProps {
   initialTool?: string;
@@ -27,13 +28,22 @@ export const LabsHub: React.FC<LabsHubProps> = ({ initialTool = 'transformer', o
       dispatch: 'EXP-01'
     },
     {
+      id: 'veo',
+      name: 'Animate images into video',
+      subtitle: 'Veo 3.1 Fast Video Generation & Diffusion',
+      category: 'Multimodal Video',
+      icon: Film,
+      component: VeoVideoAnimator,
+      dispatch: 'EXP-02'
+    },
+    {
       id: 'rag',
       name: 'RAG Pipeline Lab',
       subtitle: 'Chunking, Vector Search & Reranking',
       category: 'Information Retrieval',
       icon: Database,
       component: RagSimulator,
-      dispatch: 'EXP-02'
+      dispatch: 'EXP-03'
     },
     {
       id: 'agent',
@@ -42,7 +52,7 @@ export const LabsHub: React.FC<LabsHubProps> = ({ initialTool = 'transformer', o
       category: 'Agents & Workflows',
       icon: Cpu,
       component: AgentLoopVisualizer,
-      dispatch: 'EXP-03'
+      dispatch: 'EXP-04'
     },
     {
       id: 'vectors',
@@ -51,7 +61,7 @@ export const LabsHub: React.FC<LabsHubProps> = ({ initialTool = 'transformer', o
       category: 'Mathematical Spaces',
       icon: Compass,
       component: VectorSpaceVisualizer,
-      dispatch: 'EXP-04'
+      dispatch: 'EXP-05'
     },
     {
       id: 'lora',
@@ -60,7 +70,7 @@ export const LabsHub: React.FC<LabsHubProps> = ({ initialTool = 'transformer', o
       category: 'Fine-Tuning',
       icon: Calculator,
       component: LoraCalculator,
-      dispatch: 'EXP-05'
+      dispatch: 'EXP-06'
     },
     {
       id: 'prompt',
@@ -69,7 +79,7 @@ export const LabsHub: React.FC<LabsHubProps> = ({ initialTool = 'transformer', o
       category: 'Prompt Craft',
       icon: Sparkles,
       component: PromptStudio,
-      dispatch: 'EXP-06'
+      dispatch: 'EXP-07'
     },
     {
       id: 'code',
@@ -78,7 +88,7 @@ export const LabsHub: React.FC<LabsHubProps> = ({ initialTool = 'transformer', o
       category: 'Engineering Sandbox',
       icon: Terminal,
       component: CodePlayground,
-      dispatch: 'EXP-07'
+      dispatch: 'EXP-08'
     }
   ];
 

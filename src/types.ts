@@ -183,6 +183,8 @@ export interface Certificate {
   track: string;
 }
 
+export type VideoWatchStatus = 'not_watched' | 'in_progress' | 'watched';
+
 export interface UserProfile {
   id: string;
   name: string;
@@ -204,7 +206,8 @@ export interface UserProfile {
   masteredTestIds?: string[];
   bookmarks: string[];
   bookmarkedVideoIds?: string[];
-  watchedVideos?: Record<string, 'not_watched' | 'in_progress' | 'watched'>;
+  watchedVideos?: Record<string, VideoWatchStatus>;
+  videoWatchHistory?: Record<string, { status: VideoWatchStatus; conceptId?: string; updatedAt: string }>;
   currentConceptId?: string;
   certificates?: Certificate[];
   unlockedBadges?: string[];
