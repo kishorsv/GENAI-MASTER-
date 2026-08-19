@@ -3,7 +3,6 @@ import { UserProfile, GenAiConcept } from './types';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
 import { SearchModal } from './components/layout/SearchModal';
-import { CustomCursor } from './components/layout/CustomCursor';
 import { ScrollProgressBar } from './components/layout/ScrollProgressBar';
 import { AmbientBackground } from './components/layout/AmbientBackground';
 import { GenAiRoadmapView } from './components/roadmap/GenAiRoadmapView';
@@ -204,9 +203,6 @@ export default function App() {
 
       {/* Subtle Animated Ambient Background (Grid & Floating Particles) */}
       <AmbientBackground />
-
-      {/* Desktop Luxury Magnetic Cursor */}
-      <CustomCursor />
 
       {/* Top Header & Futuristic Navigation Bar */}
       <Navbar
